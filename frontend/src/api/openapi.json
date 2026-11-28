@@ -958,6 +958,60 @@
         }
       }
     },
+    "/api/v1/organizations/{organization_id}/model-builder/preview": {
+      "post": {
+        "summary": "Model Builder Preview",
+        "operationId": "model_builder_preview_api_v1_organizations__organization_id__model_builder_preview_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Organization Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelPreview"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/organizations/{organization_id}/model-versions": {
       "post": {
         "summary": "Model Create",
@@ -7023,6 +7077,45 @@
           "objectives"
         ],
         "title": "ModelDSL"
+      },
+      "ModelPreview": {
+        "properties": {
+          "organization_id": {
+            "type": "string",
+            "title": "Organization Id"
+          },
+          "graph_snapshot_id": {
+            "type": "string",
+            "title": "Graph Snapshot Id"
+          },
+          "graph_content_hash": {
+            "type": "string",
+            "title": "Graph Content Hash"
+          },
+          "content_hash": {
+            "type": "string",
+            "title": "Content Hash"
+          },
+          "validation_scope": {
+            "type": "string",
+            "const": "COMPILED_NOT_SOLVED",
+            "title": "Validation Scope",
+            "default": "COMPILED_NOT_SOLVED"
+          },
+          "document": {
+            "$ref": "#/components/schemas/CompositionDocument"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "organization_id",
+          "graph_snapshot_id",
+          "graph_content_hash",
+          "content_hash",
+          "document"
+        ],
+        "title": "ModelPreview"
       },
       "Objective-Input": {
         "properties": {

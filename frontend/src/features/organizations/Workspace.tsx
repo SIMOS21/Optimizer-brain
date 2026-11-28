@@ -39,6 +39,11 @@ const ProjectBuilder = lazy(() =>
     default: m.ProjectBuilder,
   })),
 );
+const ModelBuilder = lazy(() =>
+  import("../model-builder/ModelBuilder").then((m) => ({
+    default: m.ModelBuilder,
+  })),
+);
 
 const ScenarioLab = lazy(() =>
   import("../scenarios/ScenarioLab").then((module) => ({
@@ -841,6 +846,18 @@ export function Workspace({
   return (
     <div className="legacy-workspace">
       <Routes>
+        <Route
+          path="model-builder"
+          element={
+            <Suspense
+              fallback={
+                <Skeleton label="Chargement du constructeur mathématique…" />
+              }
+            >
+              <ModelBuilder client={client} organization={organization} />
+            </Suspense>
+          }
+        />
         <Route
           path="project-builder"
           element={
