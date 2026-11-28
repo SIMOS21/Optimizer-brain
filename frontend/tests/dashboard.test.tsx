@@ -19,6 +19,7 @@ import { AuthenticatedApp } from "../src/app/AuthenticatedApp";
 import { Dashboard } from "../src/features/dashboard/Dashboard";
 import { assessTrust } from "../src/features/dashboard/trust";
 import { PresentationProvider } from "../src/shared/presentation/PresentationProvider";
+import { PresentationContext } from "../src/shared/presentation/context";
 import factory from "./fixtures/factory.json";
 import university from "./fixtures/university.json";
 
@@ -73,6 +74,51 @@ function renderDashboard(client: ApiClient, org: Organization = factoryOrg) {
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+});
+
+it("opaque university identifiers can contain 4100 without being factory decisions", async () => {
+  const id = "00000000-0000-4000-8000-000000004100";
+  const record: RunArtifact = {
+    ...universityRun,
+    id,
+    document: {
+      ...universityRun.document,
+      solve: { ...universityRun.document.solve, run_id: id },
+      report: { ...universityRun.document.report, run_id: id },
+    },
+  };
+  const client = new ApiClient();
+  vi.spyOn(client, "artifacts").mockResolvedValue([makeRunMeta(record)]);
+  vi.spyOn(client, "run").mockResolvedValue(record);
+  render(
+    <MemoryRouter>
+      <PresentationContext.Provider
+        value={{ mode: "expert", setMode: vi.fn() }}
+      >
+        <Dashboard client={client} organization={universityOrg} />
+      </PresentationContext.Provider>
+    </MemoryRouter>,
+  );
+  await waitFor(() =>
+    expect(screen.getByTestId("dashboard-objective")).toHaveTextContent(/^17$/),
+  );
+  // Demonstrates why searching every opaque identifier for a numeric substring
+  // cannot establish tenant isolation. Semantic values and references do.
+  expect(screen.getAllByText("4100", { exact: false }).length).toBeGreaterThan(
+    0,
+  );
+  expect(screen.getByTestId("dashboard-decisions")).toHaveTextContent(
+    "course_mathematics",
+  );
+  expect(screen.getByTestId("dashboard-decisions")).not.toHaveTextContent(
+    "qty_A",
+  );
+  expect(screen.getByTestId("dashboard-decisions")).not.toHaveTextContent(
+    "qty_B",
+  );
+  expect(screen.getByTestId("dashboard-resources")).toHaveTextContent("9 / 9");
+  expect(screen.getByTestId("dashboard-resources")).toHaveTextContent("2 / 2");
+  expect(screen.getByTestId("dashboard-run-context")).toHaveTextContent(id);
 });
 
 it("displays real verified factory results (4100 EUR, decisions, resources, saturated constraints) without fetching unused collections", async () => {

@@ -139,7 +139,31 @@ test("dashboard usine et université : objectifs réels, ressources, mode expert
   await selectOrganization(page, university.organization.id);
   await selectReference(page, university);
   await expect(page.getByTestId("dashboard-objective")).toHaveText("17");
-  await expect(page.getByText("4100")).toHaveCount(0);
+  // Opaque UUIDs/hashes may legitimately contain the substring 4100.
+  // Assert mathematical data and tenant-bound artifact links instead.
+  await expect(page.getByTestId("dashboard-decisions")).toContainText(
+    "course_mathematics",
+  );
+  await expect(page.getByTestId("dashboard-decisions")).not.toContainText(
+    "qty_A",
+  );
+  await expect(page.getByTestId("dashboard-decisions")).not.toContainText(
+    "qty_B",
+  );
+  await expect(page.getByTestId("dashboard-resources")).toContainText("9 / 9");
+  await expect(page.getByTestId("dashboard-resources")).toContainText("2 / 2");
+  await expect(page.getByTestId("dashboard-resources")).not.toContainText(
+    "95 / 100",
+  );
+  await expect(page.getByTestId("dashboard-resources")).not.toContainText(
+    "7000 / 8000",
+  );
+  await expect(page.getByTestId("dashboard-resources")).not.toContainText(
+    "55 / 55",
+  );
+  await expect(
+    page.locator(`a[href^="/organizations/${factory.organization.id}/"]`),
+  ).toHaveCount(0);
   await page.screenshot({
     path: `${screenshots}/ux-f2-dashboard-university-1440.png`,
     fullPage: true,
