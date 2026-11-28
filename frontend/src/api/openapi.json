@@ -5,6 +5,114 @@
     "version": "0.4c.0"
   },
   "paths": {
+    "/api/v1/organizations/{organization_id}/constraint-assistant/preview": {
+      "post": {
+        "summary": "Formulation Preview",
+        "operationId": "formulation_preview_api_v1_organizations__organization_id__constraint_assistant_preview_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Organization Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FormulationInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormulationPreview"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/{organization_id}/constraint-assistant/generate": {
+      "post": {
+        "summary": "Formulation Generate",
+        "operationId": "formulation_generate_api_v1_organizations__organization_id__constraint_assistant_generate_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Organization Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FormulationGenerate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormulationResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/organizations/{organization_id}/assistant/preview": {
       "post": {
         "summary": "Explanation Preview",
@@ -2547,6 +2655,59 @@
         ],
         "title": "AuditResponse"
       },
+      "CatalogTarget": {
+        "properties": {
+          "alias": {
+            "type": "string",
+            "title": "Alias"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "VARIABLE",
+              "RESOURCE"
+            ],
+            "title": "Kind"
+          },
+          "identifier": {
+            "type": "string",
+            "title": "Identifier"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "domain": {
+            "type": "string",
+            "title": "Domain"
+          },
+          "department_alias": {
+            "type": "string",
+            "title": "Department Alias"
+          },
+          "department_id": {
+            "type": "string",
+            "title": "Department Id"
+          },
+          "owner_available": {
+            "type": "boolean",
+            "title": "Owner Available"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "alias",
+          "kind",
+          "identifier",
+          "unit",
+          "domain",
+          "department_alias",
+          "department_id",
+          "owner_available"
+        ],
+        "title": "CatalogTarget"
+      },
       "ChangeErrorDetail": {
         "properties": {
           "code": {
@@ -4283,6 +4444,107 @@
         ],
         "title": "ConstraintMeasure"
       },
+      "ConstraintProposal": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "7B.1",
+            "title": "Schema Version",
+            "default": "7B.1"
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "ADD_HARD_BOUND",
+              "ADD_HARD_RESOURCE_LIMIT"
+            ],
+            "title": "Operation"
+          },
+          "model_version_id": {
+            "type": "string",
+            "title": "Model Version Id"
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "source_content_hash": {
+            "type": "string",
+            "title": "Source Content Hash"
+          },
+          "source_ir_hash": {
+            "type": "string",
+            "title": "Source Ir Hash"
+          },
+          "data_snapshot_id": {
+            "type": "string",
+            "title": "Data Snapshot Id"
+          },
+          "owner_department": {
+            "type": "string",
+            "title": "Owner Department"
+          },
+          "requested_by": {
+            "type": "string",
+            "title": "Requested By"
+          },
+          "constraint": {
+            "$ref": "#/components/schemas/Constraint-Output"
+          },
+          "variable_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Variable Ids"
+          },
+          "parameters": {
+            "items": {
+              "$ref": "#/components/schemas/ParameterEvidence"
+            },
+            "type": "array",
+            "title": "Parameters"
+          },
+          "literal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LiteralEvidence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "proposal_hash": {
+            "type": "string",
+            "title": "Proposal Hash"
+          },
+          "state": {
+            "type": "string",
+            "const": "PROPOSED_READ_ONLY",
+            "title": "State",
+            "default": "PROPOSED_READ_ONLY"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "operation",
+          "model_version_id",
+          "model_version",
+          "source_content_hash",
+          "source_ir_hash",
+          "data_snapshot_id",
+          "owner_department",
+          "requested_by",
+          "constraint",
+          "variable_ids",
+          "parameters",
+          "literal",
+          "proposal_hash"
+        ],
+        "title": "ConstraintProposal"
+      },
       "ConstraintTraceDocument": {
         "properties": {
           "constraint_id": {
@@ -5683,6 +5945,330 @@
         ],
         "title": "Finding"
       },
+      "FormulationGenerate": {
+        "properties": {
+          "model_version_id": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Model Version Id"
+          },
+          "expected_content_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Expected Content Hash"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 1200,
+            "minLength": 1,
+            "title": "Message"
+          },
+          "context_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Context Hash"
+          },
+          "consent_to_external_processing": {
+            "type": "boolean",
+            "const": true,
+            "title": "Consent To External Processing"
+          },
+          "public_text_confirmed": {
+            "type": "boolean",
+            "const": true,
+            "title": "Public Text Confirmed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "model_version_id",
+          "expected_content_hash",
+          "message",
+          "context_hash",
+          "consent_to_external_processing",
+          "public_text_confirmed"
+        ],
+        "title": "FormulationGenerate"
+      },
+      "FormulationInput": {
+        "properties": {
+          "model_version_id": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Model Version Id"
+          },
+          "expected_content_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Expected Content Hash"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 1200,
+            "minLength": 1,
+            "title": "Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "model_version_id",
+          "expected_content_hash",
+          "message"
+        ],
+        "title": "FormulationInput"
+      },
+      "FormulationPreview": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "7B.1",
+            "title": "Schema Version",
+            "default": "7B.1"
+          },
+          "organization_id": {
+            "type": "string",
+            "title": "Organization Id"
+          },
+          "source": {
+            "$ref": "#/components/schemas/FormulationInput"
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "context_hash": {
+            "type": "string",
+            "title": "Context Hash"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "availability": {
+            "type": "string",
+            "enum": [
+              "READY",
+              "DISABLED",
+              "NOT_AUTHORIZED",
+              "MISSING_API_KEY"
+            ],
+            "title": "Availability"
+          },
+          "provider_model": {
+            "type": "string",
+            "title": "Provider Model"
+          },
+          "catalog": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogTarget"
+            },
+            "type": "array",
+            "title": "Catalog"
+          },
+          "literals": {
+            "items": {
+              "$ref": "#/components/schemas/LiteralEvidence"
+            },
+            "type": "array",
+            "title": "Literals"
+          },
+          "operators": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "<=",
+                ">=",
+                "=="
+              ]
+            },
+            "type": "array",
+            "title": "Operators"
+          },
+          "clarifications": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Clarifications"
+          },
+          "outbound_json": {
+            "type": "string",
+            "title": "Outbound Json"
+          },
+          "can_create_draft": {
+            "type": "boolean",
+            "const": false,
+            "title": "Can Create Draft",
+            "default": false
+          },
+          "disclosure": {
+            "type": "string",
+            "title": "Disclosure",
+            "default": "Le message affiché et le catalogue minimal ci-dessous seront envoyés à NVIDIA. Uniquement des données publiques ou synthétiques autorisées ; aucun secret ou document privé. L’historique de conversation n’est pas envoyé."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "organization_id",
+          "source",
+          "model_version",
+          "context_hash",
+          "enabled",
+          "availability",
+          "provider_model",
+          "catalog",
+          "literals",
+          "operators",
+          "clarifications",
+          "outbound_json"
+        ],
+        "title": "FormulationPreview"
+      },
+      "FormulationResult": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "7B.1",
+            "title": "Schema Version",
+            "default": "7B.1"
+          },
+          "organization_id": {
+            "type": "string",
+            "title": "Organization Id"
+          },
+          "model_version_id": {
+            "type": "string",
+            "title": "Model Version Id"
+          },
+          "context_hash": {
+            "type": "string",
+            "title": "Context Hash"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PROPOSAL",
+              "CLARIFICATION_REQUIRED",
+              "REJECTED"
+            ],
+            "title": "Status"
+          },
+          "provider_model": {
+            "type": "string",
+            "title": "Provider Model"
+          },
+          "proposal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConstraintProposal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expression": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expression"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Constraint-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ProposalCheck"
+            },
+            "type": "array",
+            "title": "Checks",
+            "default": []
+          },
+          "clarifications": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Clarifications",
+            "default": []
+          },
+          "static_conclusion": {
+            "type": "string",
+            "enum": [
+              "CONTRADICTION_PROVEN",
+              "NO_CONCLUSION",
+              "NOT_ANALYZED"
+            ],
+            "title": "Static Conclusion",
+            "default": "NOT_ANALYZED"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            },
+            "type": "array",
+            "title": "Findings",
+            "default": []
+          },
+          "can_create_draft": {
+            "type": "boolean",
+            "const": false,
+            "title": "Can Create Draft",
+            "default": false
+          },
+          "approval_gate": {
+            "type": "string",
+            "const": "OWNER_APPROVAL_WORKFLOW_MISSING",
+            "title": "Approval Gate",
+            "default": "OWNER_APPROVAL_WORKFLOW_MISSING"
+          },
+          "impact": {
+            "type": "string",
+            "const": "UNKNOWN_NO_SOLVE",
+            "title": "Impact",
+            "default": "UNKNOWN_NO_SOLVE"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings",
+            "default": [
+              "Proposition non approuvée : son interprétation métier reste à confirmer.",
+              "Le workflow existant ne recueille pas l’accord des propriétaires pour de nouvelles contraintes ; aucun DRAFT créé.",
+              "L’absence de contradiction détectée ne prouve ni faisabilité, ni optimalité, ni gain."
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "organization_id",
+          "model_version_id",
+          "context_hash",
+          "status",
+          "provider_model"
+        ],
+        "title": "FormulationResult"
+      },
       "GraphArtifactResponse": {
         "properties": {
           "id": {
@@ -5942,6 +6528,47 @@
         "title": "HTTPValidationError"
       },
       "JsonValue": {},
+      "LiteralEvidence": {
+        "properties": {
+          "alias": {
+            "type": "string",
+            "title": "Alias"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "start": {
+            "type": "integer",
+            "title": "Start"
+          },
+          "end": {
+            "type": "integer",
+            "title": "End"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "alias",
+          "value",
+          "unit",
+          "start",
+          "end"
+        ],
+        "title": "LiteralEvidence"
+      },
       "LoginRequest": {
         "properties": {
           "username": {
@@ -7338,6 +7965,40 @@
         ],
         "title": "Parameter"
       },
+      "ParameterEvidence": {
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "title": "Identifier"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "identifier",
+          "value",
+          "unit",
+          "source",
+          "version"
+        ],
+        "title": "ParameterEvidence"
+      },
       "ParameterImport": {
         "properties": {
           "unit": {
@@ -7420,6 +8081,30 @@
           "policy_content_hash"
         ],
         "title": "PolicyApprovalResponse"
+      },
+      "ProposalCheck": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "passed": {
+            "type": "boolean",
+            "title": "Passed"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "passed",
+          "message"
+        ],
+        "title": "ProposalCheck"
       },
       "RecordedChange": {
         "properties": {

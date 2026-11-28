@@ -1,0 +1,64 @@
+.constraint-assistant {
+  min-width: 0;
+}
+.constraint-assistant select,
+.constraint-assistant textarea {
+  width: 100%;
+  max-width: 100%;
+}
+.constraint-assistant textarea {
+  min-height: 9rem;
+  resize: vertical;
+}
+.formulation-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 1.2rem;
+  margin-block: 1.5rem;
+  align-items: start;
+}
+.formulation-layout > * {
+  min-width: 0;
+}
+.formulation-turn {
+  border-block-end: 1px solid var(--border, #cbd5e1);
+  padding-block: 1rem;
+}
+.formulation-user {
+  white-space: pre-wrap;
+  background: #f1f5f9;
+  border-radius: 0.4rem;
+  padding: 0.8rem;
+}
+.formulation-proposal {
+  border-inline-start: 3px solid #46877d;
+  padding-inline-start: 1rem;
+}
+.formulation-expression {
+  font-family: monospace;
+  font-size: 1.1rem;
+}
+.formulation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-block: 1rem;
+}
+.formulation-layout pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 24rem;
+  overflow: auto;
+}
+.formulation-layout p,
+.formulation-layout li {
+  overflow-wrap: anywhere;
+}
+.formulation-consent input {
+  width: auto;
+}
+@media (max-width: 850px) {
+  .formulation-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

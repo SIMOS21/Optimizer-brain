@@ -32,7 +32,19 @@ from .change_errors import ChangeError, ChangeErrorResponse
 from .models import ScenarioChangePolicy
 from .diagnostics import artifact_diagnostics
 from .comparisons import compare_artifacts
-from .explanations import preview_artifacts, reserve_call
+from .explanations import preview_artifacts, reserve_call, reserve_context
+from .formulation import prepare as prepare_formulation
+from brain.constraint_assistant.contracts import (
+    FormulationInput,
+    FormulationGenerate,
+    FormulationPreview,
+    FormulationResult,
+)
+from brain.constraint_assistant.engine import (
+    SYSTEM_PROMPT as FORMULATION_PROMPT,
+    parse_selection,
+    evaluate,
+)
 from brain.llm_gateway.contracts import (
     ExplanationSelection,
     ExplanationRequest,
@@ -174,6 +186,80 @@ CHANGE_RESPONSES: dict[int | str, dict[str, Any]] = {
 }
 
 router = APIRouter(prefix="/api/v1", route_class=SecureJSONRoute)
+
+
+@router.post(
+    "/organizations/{organization_id}/constraint-assistant/preview",
+    response_model=FormulationPreview,
+)
+def formulation_preview(
+    organization_id: str,
+    body: FormulationInput,
+    actor: Actor,
+    session: DB,
+    request: Request,
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+) -> FormulationPreview:
+    token = credentials.credentials if credentials else ""
+    return prepare_formulation(
+        session, actor, organization_id, body, request.app.state.nvidia_settings, token
+    ).preview
+
+
+@router.post(
+    "/organizations/{organization_id}/constraint-assistant/generate",
+    response_model=FormulationResult,
+)
+def formulation_generate(
+    organization_id: str,
+    body: FormulationGenerate,
+    actor: Actor,
+    session: DB,
+    request: Request,
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+) -> FormulationResult:
+    source = FormulationInput(
+        model_version_id=body.model_version_id,
+        expected_content_hash=body.expected_content_hash,
+        message=body.message,
+    )
+    settings: NvidiaSettings = request.app.state.nvidia_settings
+    token = credentials.credentials if credentials else ""
+    prepared = prepare_formulation(session, actor, organization_id, source, settings, token)
+    preview = prepared.preview
+    if preview.context_hash != body.context_hash:
+        raise GatewayError("FORMULATION_CONTEXT_CHANGED", 409)
+    if not preview.enabled:
+        raise GatewayError(
+            "LLM_" + preview.availability, 403 if preview.availability == "NOT_AUTHORIZED" else 503
+        )
+    if preview.clarifications:
+        return FormulationResult(
+            organization_id=organization_id,
+            model_version_id=source.model_version_id,
+            context_hash=preview.context_hash,
+            status="CLARIFICATION_REQUIRED",
+            provider_model=settings.model,
+            clarifications=preview.clarifications,
+        )
+    slots: BoundedSemaphore = request.app.state.explanation_slots
+    if not slots.acquire(blocking=False):
+        raise GatewayError("LLM_BUSY", 429)
+    try:
+        reserve_context(session, actor, organization_id, settings, preview.context_hash)
+        provider: ExplanationProvider = request.app.state.formulation_provider
+        selected = parse_selection(provider.complete(preview.outbound_json))
+    finally:
+        slots.release()
+    session.expire_all()
+    try:
+        current = auth.authenticate(session, token)
+    except auth.AuthenticationError:
+        raise HTTPException(401, "Authentification requise") from None
+    fresh = prepare_formulation(session, current, organization_id, source, settings, token)
+    if fresh.preview.context_hash != preview.context_hash:
+        raise GatewayError("FORMULATION_CONTEXT_CHANGED", 409)
+    return evaluate(fresh.composition, fresh.preview, selected, current.id)
 
 
 @router.post(
@@ -854,6 +940,9 @@ def create_app(
         app.state.nvidia_settings
     )
     app.state.explanation_slots = BoundedSemaphore(4)
+    app.state.formulation_provider = NvidiaProvider(
+        app.state.nvidia_settings, system_prompt=FORMULATION_PROMPT
+    )
     app.include_router(router)
 
     @app.middleware("http")

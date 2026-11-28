@@ -4,6 +4,12 @@ L’assistant explique des runs conservés et revérifiés, en lecture seule. Il
 crée ni modèle ni scénario, ne modifie aucune règle et ne lance aucun calcul.
 Il est facultatif : le Studio, les jobs et le Brain fonctionnent sans NVIDIA.
 
+La tranche [7B — formulation](constraint-assistant-phase-7b.md) réutilise ce
+transport et les quotas persistants avec un prompt système distinct et fermé.
+Elle ajoute des propositions non approuvées en lecture seule, sans écriture DSL
+par NVIDIA. La validation hébergée de 7A est consignée séparément dans
+[le smoke test](validation-nvidia-hosted-smoke.md).
+
 ## Activer pour des données publiques ou synthétiques
 
 La passerelle réelle appelle exclusivement

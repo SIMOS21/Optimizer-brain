@@ -4,6 +4,40 @@
  */
 
 export interface paths {
+    "/api/v1/organizations/{organization_id}/constraint-assistant/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Formulation Preview */
+        post: operations["formulation_preview_api_v1_organizations__organization_id__constraint_assistant_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{organization_id}/constraint-assistant/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Formulation Generate */
+        post: operations["formulation_generate_api_v1_organizations__organization_id__constraint_assistant_generate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/{organization_id}/assistant/preview": {
         parameters: {
             query?: never;
@@ -676,6 +710,28 @@ export interface components {
             /** Created At */
             created_at: number;
         };
+        /** CatalogTarget */
+        CatalogTarget: {
+            /** Alias */
+            alias: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "VARIABLE" | "RESOURCE";
+            /** Identifier */
+            identifier: string;
+            /** Unit */
+            unit: string;
+            /** Domain */
+            domain: string;
+            /** Department Alias */
+            department_alias: string;
+            /** Department Id */
+            department_id: string;
+            /** Owner Available */
+            owner_available: boolean;
+        };
         /** ChangeErrorDetail */
         ChangeErrorDetail: {
             /**
@@ -1276,6 +1332,48 @@ export interface components {
             /** Tolerance */
             tolerance: string;
         };
+        /** ConstraintProposal */
+        ConstraintProposal: {
+            /**
+             * Schema Version
+             * @default 7B.1
+             * @constant
+             */
+            schema_version: "7B.1";
+            /**
+             * Operation
+             * @enum {string}
+             */
+            operation: "ADD_HARD_BOUND" | "ADD_HARD_RESOURCE_LIMIT";
+            /** Model Version Id */
+            model_version_id: string;
+            /** Model Version */
+            model_version: string;
+            /** Source Content Hash */
+            source_content_hash: string;
+            /** Source Ir Hash */
+            source_ir_hash: string;
+            /** Data Snapshot Id */
+            data_snapshot_id: string;
+            /** Owner Department */
+            owner_department: string;
+            /** Requested By */
+            requested_by: string;
+            constraint: components["schemas"]["Constraint-Output"];
+            /** Variable Ids */
+            variable_ids: string[];
+            /** Parameters */
+            parameters: components["schemas"]["ParameterEvidence"][];
+            literal: components["schemas"]["LiteralEvidence"] | null;
+            /** Proposal Hash */
+            proposal_hash: string;
+            /**
+             * State
+             * @default PROPOSED_READ_ONLY
+             * @constant
+             */
+            state: "PROPOSED_READ_ONLY";
+        };
         /** ConstraintTraceDocument */
         ConstraintTraceDocument: {
             /** Constraint Id */
@@ -1766,6 +1864,156 @@ export interface components {
                 string
             ][];
         };
+        /** FormulationGenerate */
+        FormulationGenerate: {
+            /** Model Version Id */
+            model_version_id: string;
+            /** Expected Content Hash */
+            expected_content_hash: string;
+            /** Message */
+            message: string;
+            /** Context Hash */
+            context_hash: string;
+            /**
+             * Consent To External Processing
+             * @constant
+             */
+            consent_to_external_processing: true;
+            /**
+             * Public Text Confirmed
+             * @constant
+             */
+            public_text_confirmed: true;
+        };
+        /** FormulationInput */
+        FormulationInput: {
+            /** Model Version Id */
+            model_version_id: string;
+            /** Expected Content Hash */
+            expected_content_hash: string;
+            /** Message */
+            message: string;
+        };
+        /** FormulationPreview */
+        FormulationPreview: {
+            /**
+             * Schema Version
+             * @default 7B.1
+             * @constant
+             */
+            schema_version: "7B.1";
+            /** Organization Id */
+            organization_id: string;
+            source: components["schemas"]["FormulationInput"];
+            /** Model Version */
+            model_version: string;
+            /** Context Hash */
+            context_hash: string;
+            /** Enabled */
+            enabled: boolean;
+            /**
+             * Availability
+             * @enum {string}
+             */
+            availability: "READY" | "DISABLED" | "NOT_AUTHORIZED" | "MISSING_API_KEY";
+            /** Provider Model */
+            provider_model: string;
+            /** Catalog */
+            catalog: components["schemas"]["CatalogTarget"][];
+            /** Literals */
+            literals: components["schemas"]["LiteralEvidence"][];
+            /** Operators */
+            operators: ("<=" | ">=" | "==")[];
+            /** Clarifications */
+            clarifications: string[];
+            /** Outbound Json */
+            outbound_json: string;
+            /**
+             * Can Create Draft
+             * @default false
+             * @constant
+             */
+            can_create_draft: false;
+            /**
+             * Disclosure
+             * @default Le message affiché et le catalogue minimal ci-dessous seront envoyés à NVIDIA. Uniquement des données publiques ou synthétiques autorisées ; aucun secret ou document privé. L’historique de conversation n’est pas envoyé.
+             */
+            disclosure: string;
+        };
+        /** FormulationResult */
+        FormulationResult: {
+            /**
+             * Schema Version
+             * @default 7B.1
+             * @constant
+             */
+            schema_version: "7B.1";
+            /** Organization Id */
+            organization_id: string;
+            /** Model Version Id */
+            model_version_id: string;
+            /** Context Hash */
+            context_hash: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "PROPOSAL" | "CLARIFICATION_REQUIRED" | "REJECTED";
+            /** Provider Model */
+            provider_model: string;
+            proposal?: components["schemas"]["ConstraintProposal"] | null;
+            /** Expression */
+            expression?: string | null;
+            before?: components["schemas"]["Constraint-Output"] | null;
+            /**
+             * Checks
+             * @default []
+             */
+            checks: components["schemas"]["ProposalCheck"][];
+            /**
+             * Clarifications
+             * @default []
+             */
+            clarifications: string[];
+            /**
+             * Static Conclusion
+             * @default NOT_ANALYZED
+             * @enum {string}
+             */
+            static_conclusion: "CONTRADICTION_PROVEN" | "NO_CONCLUSION" | "NOT_ANALYZED";
+            /**
+             * Findings
+             * @default []
+             */
+            findings: components["schemas"]["Finding"][];
+            /**
+             * Can Create Draft
+             * @default false
+             * @constant
+             */
+            can_create_draft: false;
+            /**
+             * Approval Gate
+             * @default OWNER_APPROVAL_WORKFLOW_MISSING
+             * @constant
+             */
+            approval_gate: "OWNER_APPROVAL_WORKFLOW_MISSING";
+            /**
+             * Impact
+             * @default UNKNOWN_NO_SOLVE
+             * @constant
+             */
+            impact: "UNKNOWN_NO_SOLVE";
+            /**
+             * Warnings
+             * @default [
+             *       "Proposition non approuvée : son interprétation métier reste à confirmer.",
+             *       "Le workflow existant ne recueille pas l’accord des propriétaires pour de nouvelles contraintes ; aucun DRAFT créé.",
+             *       "L’absence de contradiction détectée ne prouve ni faisabilité, ni optimalité, ni gain."
+             *     ]
+             */
+            warnings: string[];
+        };
         /** GraphArtifactResponse */
         GraphArtifactResponse: {
             /** Id */
@@ -1839,6 +2087,19 @@ export interface components {
             detail?: components["schemas"]["ValidationError"][];
         };
         JsonValue: unknown;
+        /** LiteralEvidence */
+        LiteralEvidence: {
+            /** Alias */
+            alias: string;
+            /** Value */
+            value: string;
+            /** Unit */
+            unit: string | null;
+            /** Start */
+            start: number;
+            /** End */
+            end: number;
+        };
         /** LoginRequest */
         LoginRequest: {
             /** Username */
@@ -2274,6 +2535,19 @@ export interface components {
             /** Value */
             value: string;
         };
+        /** ParameterEvidence */
+        ParameterEvidence: {
+            /** Identifier */
+            identifier: string;
+            /** Value */
+            value: string;
+            /** Unit */
+            unit: string;
+            /** Source */
+            source: string;
+            /** Version */
+            version: string;
+        };
         /** ParameterImport */
         ParameterImport: {
             /** Unit */
@@ -2298,6 +2572,15 @@ export interface components {
             created_at: number;
             /** Policy Content Hash */
             policy_content_hash: string;
+        };
+        /** ProposalCheck */
+        ProposalCheck: {
+            /** Code */
+            code: string;
+            /** Passed */
+            passed: boolean;
+            /** Message */
+            message: string;
         };
         /** RecordedChange */
         RecordedChange: {
@@ -2802,6 +3085,76 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    formulation_preview_api_v1_organizations__organization_id__constraint_assistant_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FormulationInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormulationPreview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    formulation_generate_api_v1_organizations__organization_id__constraint_assistant_generate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FormulationGenerate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormulationResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     explanation_preview_api_v1_organizations__organization_id__assistant_preview_post: {
         parameters: {
             query?: never;

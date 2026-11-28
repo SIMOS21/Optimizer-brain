@@ -1,0 +1,169 @@
+{
+  "preview": {
+    "schema_version": "7B.1",
+    "organization_id": "8f741c42-08d7-4a63-8795-02361bf56c3a",
+    "source": {
+      "model_version_id": "3f6bf37c-b06c-4051-8b62-ba3adbb33df6",
+      "expected_content_hash": "436743547365ae8c39aa1c80dd263ab536c0559c561f3b909b140fc19e7847f8",
+      "message": "course_mathematics doit être au plus 1."
+    },
+    "model_version": "1",
+    "context_hash": "2f4e748854d8744a9b0a94cf206c054c3482f93f73440c0640a546700f107c7f",
+    "enabled": true,
+    "availability": "READY",
+    "provider_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "catalog": [
+      {
+        "alias": "v0",
+        "kind": "VARIABLE",
+        "identifier": "course_languages",
+        "unit": "1",
+        "domain": "BINARY",
+        "department_alias": "d2",
+        "department_id": "languages",
+        "owner_available": true
+      },
+      {
+        "alias": "v1",
+        "kind": "VARIABLE",
+        "identifier": "course_mathematics",
+        "unit": "1",
+        "domain": "BINARY",
+        "department_alias": "d3",
+        "department_id": "mathematics",
+        "owner_available": true
+      },
+      {
+        "alias": "v2",
+        "kind": "VARIABLE",
+        "identifier": "course_science",
+        "unit": "1",
+        "domain": "BINARY",
+        "department_alias": "d4",
+        "department_id": "science",
+        "owner_available": true
+      },
+      {
+        "alias": "r0",
+        "kind": "RESOURCE",
+        "identifier": "budget",
+        "unit": "EUR",
+        "domain": "RESOURCE_CAPACITY",
+        "department_alias": "d1",
+        "department_id": "finance",
+        "owner_available": true
+      },
+      {
+        "alias": "r1",
+        "kind": "RESOURCE",
+        "identifier": "rooms",
+        "unit": "unit",
+        "domain": "RESOURCE_CAPACITY",
+        "department_alias": "d0",
+        "department_id": "facilities",
+        "owner_available": true
+      }
+    ],
+    "literals": [
+      {
+        "alias": "n0",
+        "value": "1",
+        "unit": null,
+        "start": 37,
+        "end": 38
+      }
+    ],
+    "operators": [
+      "<="
+    ],
+    "clarifications": [],
+    "outbound_json": "{\"catalog\":[{\"alias\":\"v0\",\"department_alias\":\"d2\",\"domain\":\"BINARY\",\"kind\":\"VARIABLE\",\"label\":\"course_languages\",\"unit\":\"1\"},{\"alias\":\"v1\",\"department_alias\":\"d3\",\"domain\":\"BINARY\",\"kind\":\"VARIABLE\",\"label\":\"course_mathematics\",\"unit\":\"1\"},{\"alias\":\"v2\",\"department_alias\":\"d4\",\"domain\":\"BINARY\",\"kind\":\"VARIABLE\",\"label\":\"course_science\",\"unit\":\"1\"},{\"alias\":\"r0\",\"department_alias\":\"d1\",\"domain\":\"RESOURCE_CAPACITY\",\"kind\":\"RESOURCE\",\"label\":\"budget\",\"unit\":\"EUR\"},{\"alias\":\"r1\",\"department_alias\":\"d0\",\"domain\":\"RESOURCE_CAPACITY\",\"kind\":\"RESOURCE\",\"label\":\"rooms\",\"unit\":\"unit\"}],\"message\":\"course_mathematics doit être au plus 1.\",\"numbers\":[{\"alias\":\"n0\",\"unit\":null,\"value\":\"1\"}],\"operations\":[\"ADD_HARD_BOUND\",\"ADD_HARD_RESOURCE_LIMIT\",\"CLARIFY\"],\"operators\":[\"<=\"],\"schema_version\":\"7B.1\"}",
+    "can_create_draft": false,
+    "disclosure": "Le message affiché et le catalogue minimal ci-dessous seront envoyés à NVIDIA. Uniquement des données publiques ou synthétiques autorisées ; aucun secret ou document privé. L’historique de conversation n’est pas envoyé."
+  },
+  "result": {
+    "schema_version": "7B.1",
+    "organization_id": "8f741c42-08d7-4a63-8795-02361bf56c3a",
+    "model_version_id": "3f6bf37c-b06c-4051-8b62-ba3adbb33df6",
+    "context_hash": "2f4e748854d8744a9b0a94cf206c054c3482f93f73440c0640a546700f107c7f",
+    "status": "PROPOSAL",
+    "provider_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "proposal": {
+      "schema_version": "7B.1",
+      "operation": "ADD_HARD_BOUND",
+      "model_version_id": "3f6bf37c-b06c-4051-8b62-ba3adbb33df6",
+      "model_version": "1",
+      "source_content_hash": "436743547365ae8c39aa1c80dd263ab536c0559c561f3b909b140fc19e7847f8",
+      "source_ir_hash": "309b55d1d67a09260b66e45632e84e78bbfd3cf356031530360364b8181bbbf9",
+      "data_snapshot_id": "synthetic_university_v1",
+      "owner_department": "mathematics",
+      "requested_by": "synthetic-author",
+      "constraint": {
+        "source": "llm_proposal:b31e100d9d0374701ce3202b4537691b2698838d5afdcc1a5c7174990683abd8",
+        "approved": false,
+        "version": "7B.1",
+        "unit": "1",
+        "id": "proposal_b31e100d9d0374701ce3202b",
+        "owner_department": "mathematics",
+        "kind": "HARD",
+        "terms": [
+          {
+            "variable": "course_mathematics",
+            "coefficient": "1",
+            "coefficient_unit": "1"
+          }
+        ],
+        "operator": "<=",
+        "rhs": "1"
+      },
+      "variable_ids": [
+        "course_mathematics"
+      ],
+      "parameters": [],
+      "literal": {
+        "alias": "n0",
+        "value": "1",
+        "unit": null,
+        "start": 37,
+        "end": 38
+      },
+      "proposal_hash": "f22fce7ffaa248d4628953f9fa109c1a98b77ce2136e131744ed57128f6d6dc3",
+      "state": "PROPOSED_READ_ONLY"
+    },
+    "expression": "1 × course_mathematics <= 1 [1]",
+    "before": null,
+    "checks": [
+      {
+        "code": "SCHEMA_REFERENCES_UNITS",
+        "passed": true,
+        "message": "Schéma HARD, références, unités et dimensions contrôlés."
+      },
+      {
+        "code": "EXACT_EVIDENCE",
+        "passed": true,
+        "message": "Borne issue du texte exact ou du paramètre publié ; coefficients dérivés du catalogue."
+      },
+      {
+        "code": "OWNER_CHECKED",
+        "passed": true,
+        "message": "Département propriétaire et autorité enregistrée contrôlés."
+      },
+      {
+        "code": "UNAPPROVED_GATE_PRESERVED",
+        "passed": true,
+        "message": "La compilation reste bloquée par UNAPPROVED, comme attendu."
+      }
+    ],
+    "clarifications": [],
+    "static_conclusion": "NO_CONCLUSION",
+    "findings": [],
+    "can_create_draft": false,
+    "approval_gate": "OWNER_APPROVAL_WORKFLOW_MISSING",
+    "impact": "UNKNOWN_NO_SOLVE",
+    "warnings": [
+      "Proposition non approuvée : son interprétation métier reste à confirmer.",
+      "Le workflow existant ne recueille pas l’accord des propriétaires pour de nouvelles contraintes ; aucun DRAFT créé.",
+      "L’absence de contradiction détectée ne prouve ni faisabilité, ni optimalité, ni gain."
+    ]
+  }
+}
