@@ -65,6 +65,12 @@ export function Navigation({
         ),
       )}
       <span className="v2-nav-section">MODÉLISATION</span>
+      {organizationId && (
+        <NavLink to={base + "/assistant"} onClick={onNavigate}>
+          <Icon kind="list" />
+          <span>Assistant de formulation</span>
+        </NavLink>
+      )}
       {organizationId ? (
         <NavLink to={base + "/models"} onClick={onNavigate}>
           <Icon kind="list" />

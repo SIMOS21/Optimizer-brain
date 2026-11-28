@@ -18,6 +18,24 @@ class DeterministicProvider:
         return json.dumps({"schema_version": "7A.1", "fact_ids": ids})
 
 
+class DeterministicFormulator:
+    def complete(self, context: str) -> str:
+        data = json.loads(context)
+        name = "course_mathematics" if "course_mathematics" in data["message"] else "qty_A"
+        target = next(t for t in data["catalog"] if t["label"] == name)
+        return json.dumps(
+            {
+                "schema_version": "7B.1",
+                "operation": "ADD_HARD_BOUND",
+                "target_alias": target["alias"],
+                "department_alias": target["department_alias"],
+                "operator": data["operators"][0],
+                "number_alias": data["numbers"][0]["alias"],
+                "missing_information": [],
+            }
+        )
+
+
 def create_app() -> FastAPI:
     url = make_url(os.environ.get("BRAIN_DATABASE_URL", ""))
     if (
@@ -38,4 +56,6 @@ def create_app() -> FastAPI:
         public_model_hashes=frozenset(f["model"]["content_hash"] for f in fixtures),
         calls_per_hour=100,
     )
-    return secure_app(nvidia_settings=settings, explanation_provider=DeterministicProvider())
+    app = secure_app(nvidia_settings=settings, explanation_provider=DeterministicProvider())
+    app.state.formulation_provider = DeterministicFormulator()
+    return app

@@ -19,6 +19,9 @@ import type {
   ExplanationSelection,
   ExplanationPreview,
   ExplanationResponse,
+  FormulationInput,
+  FormulationPreview,
+  FormulationResult,
 } from "./types";
 import { decode, parsePrecise } from "./validation";
 
@@ -43,6 +46,18 @@ export class ApiError extends Error {
   }
 }
 const changeMessages: Record<string, string> = {
+  FORMULATION_INPUT_FORBIDDEN:
+    "Le texte contient une donnée sensible ou une instruction interdite. Ne transmettez aucun secret, SQL ou ordre de publication.",
+  FORMULATION_INPUT_TOO_COMPLEX:
+    "La demande dépasse le périmètre de cette tranche. Décrivez une seule borne ou capacité.",
+  FORMULATION_PUBLISHED_MODEL_REQUIRED:
+    "Sélectionnez une version publiée pour formuler une proposition.",
+  FORMULATION_SOURCE_CHANGED:
+    "La version ou l’empreinte du modèle a changé. Rechargez la référence.",
+  FORMULATION_CONTEXT_CHANGED:
+    "Les droits ou propriétaires ont changé. Préparez à nouveau la demande et son consentement.",
+  FORMULATION_CATALOG_TOO_LARGE:
+    "Le catalogue dépasse la taille autorisée pour cette tranche.",
   LLM_DISABLED: "L’assistant est désactivé. Les calculs restent disponibles.",
   LLM_MISSING_API_KEY: "La clé NVIDIA n’est pas configurée sur le serveur.",
   LLM_NOT_AUTHORIZED:
@@ -275,6 +290,60 @@ export class ApiClient {
         "Prévisualisation incompatible avec la sélection active.",
       );
     return result;
+  }
+  async formulationPreview(
+    org: string,
+    input: FormulationInput,
+    signal?: AbortSignal,
+  ): Promise<FormulationPreview> {
+    const r = await this.request(
+      `/organizations/${encodeURIComponent(org)}/constraint-assistant/preview`,
+      "FormulationPreview",
+      "POST",
+      input,
+      { signal },
+    );
+    if (
+      r.organization_id !== org ||
+      r.source.model_version_id !== input.model_version_id ||
+      r.source.expected_content_hash !== input.expected_content_hash ||
+      r.source.message !== input.message
+    )
+      throw new Error(
+        "Prévisualisation incompatible avec l’organisation ou le modèle actif.",
+      );
+    return r;
+  }
+  async formulate(
+    org: string,
+    preview: FormulationPreview,
+    signal?: AbortSignal,
+  ): Promise<FormulationResult> {
+    const r = await this.request(
+      `/organizations/${encodeURIComponent(org)}/constraint-assistant/generate`,
+      "FormulationResult",
+      "POST",
+      {
+        ...preview.source,
+        context_hash: preview.context_hash,
+        consent_to_external_processing: true,
+        public_text_confirmed: true,
+      },
+      { signal },
+    );
+    if (
+      r.organization_id !== org ||
+      r.model_version_id !== preview.source.model_version_id ||
+      r.context_hash !== preview.context_hash ||
+      r.provider_model !== preview.provider_model ||
+      (r.proposal &&
+        (r.proposal.model_version_id !== r.model_version_id ||
+          r.proposal.source_content_hash !==
+            preview.source.expected_content_hash ||
+          r.proposal.constraint.approved))
+    )
+      throw new Error("Proposition incompatible avec sa référence autorisée.");
+    return r;
   }
   async explain(
     org: string,

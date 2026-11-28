@@ -29,6 +29,11 @@ const OptimizationCenter = lazy(() =>
     default: module.OptimizationCenter,
   })),
 );
+const ConstraintAssistant = lazy(() =>
+  import("../assistant/ConstraintAssistant").then((module) => ({
+    default: module.ConstraintAssistant,
+  })),
+);
 
 const ScenarioLab = lazy(() =>
   import("../scenarios/ScenarioLab").then((module) => ({
@@ -831,6 +836,19 @@ export function Workspace({
   return (
     <div className="legacy-workspace">
       <Routes>
+        <Route
+          path="assistant"
+          element={
+            <Suspense
+              fallback={<Skeleton label="Chargement de l’assistant…" />}
+            >
+              <ConstraintAssistant
+                client={client}
+                organization={organization}
+              />
+            </Suspense>
+          }
+        />
         <Route
           path="scenarios/:id?"
           element={

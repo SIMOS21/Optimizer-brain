@@ -29,6 +29,12 @@ def preview_artifacts(
 def reserve_call(
     session: Session, actor: User, org: str, settings: NvidiaSettings, preview: ExplanationPreview
 ) -> None:
+    reserve_context(session, actor, org, settings, preview.context_hash)
+
+
+def reserve_context(
+    session: Session, actor: User, org: str, settings: NvidiaSettings, context_hash: str
+) -> None:
     # Serializes quota reservations across API instances on PostgreSQL, not a process-local counter.
     scope = service.tenant(session, actor, org, lock=True)
     instant = database_now(session)
@@ -51,7 +57,7 @@ def reserve_call(
             organization_id=org,
             actor_id=scope.user_id,
             action="llm.request.reserved",
-            target_id=preview.context_hash,
+            target_id=context_hash,
             created_at=instant,
         )
     )
