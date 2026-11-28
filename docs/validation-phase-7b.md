@@ -112,8 +112,9 @@ Deux appels maximum, pas de retry. Fournisseur désactivé ensuite.
 Le refus usine n'est **pas** compté comme formulation réussie. Les métadonnées
 de ce premier essai n'ont pas conservé les codes des contrôles refusés ; aucune
 cause précise n'est attribuée rétrospectivement. Les réponses brutes NVIDIA ne
-sont pas conservées. La pertinence de sélection linguistique reste une limite
-observée, même avec HTTP 200 et JSON valide. Les modèles sources et runs
+sont pas conservées. Le refus seul ne permet pas de distinguer une sélection
+inadaptée d'un refus légitime de gouvernance, même avec HTTP 200 et JSON valide.
+Voir le [diagnostic hors ligne](diagnostic-nvidia-7b-factory.md). Les modèles sources et runs
 historiques sont inchangés après les deux appels ; aucun solveur n'a été invoqué.
 Une première tentative de préparation a échoué localement sur la configuration
 du mot de passe E2E, avant tout appel externe ; elle n'est pas une inférence.

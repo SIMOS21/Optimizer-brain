@@ -69,6 +69,11 @@ des preuves exactes incomplètes sur une hypothèse non approuvée, pas un IIS.
 Voir [ADR 0016](decision-records/0016-read-only-constraint-proposals.md) et le
 [rapport de validation](validation-phase-7b.md).
 
+Le [diagnostic ciblé du refus usine](diagnostic-nvidia-7b-factory.md) décrit la
+matrice hors ligne et la projection temporaire de métadonnées `observe()`.
+Aucun appel hébergé n'est exécuté ou autorisé par cet outil. Un nouvel essai
+exige un nouvel accord explicite ; ne jamais relancer un ancien pilote par défaut.
+
 ## Validation sans réseau NVIDIA
 
 ```powershell
