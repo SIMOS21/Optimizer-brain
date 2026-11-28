@@ -19,7 +19,11 @@
 | 5B-3 — Verified Scenario Comparison | Moteur déterministe hors ligne, API GET sécurisée sans migration, Studio métier/expert et provenance, tests PostgreSQL et parcours réels usine/université ; livré sur branche de revue, voir validation-phase-5b3.md et ADR 0014. Aucun gain économique ni sensibilité automatique. |
 | 7A — NVIDIA NIM Gateway | Première tranche : explications guidées, faits revérifiés, API sécurisée, consentement et autorisations d’export, quotas persistants, assistant Studio et fournisseur simulé CI. Essai authentifié synthétique consigné dans validation-nvidia-hosted-smoke.md ; voir aussi validation-nvidia-nim-gateway.md et ADR 0015. |
 | 7B — NVIDIA Conversational Constraint Assistant | Première tranche en lecture seule : formulation française, clarifications, sélection d'alias, propositions HARD exactes non approuvées, contrôles de provenance/unités/propriétaires et diagnostics statiques. Aucun DRAFT faute de workflow d'accord adapté ; voir validation-phase-7b.md et ADR 0016. |
+| UMB-1 — Universal Project Builder | Parcours visuel d'organisation personnalisée, départements/responsables, ressources/capacités exactes, relations, prévisualisation, validation serveur sans écriture et graphe DRAFT relu. Préparations de variables locales uniquement, sans objectif fictif ; voir validation-umb-1.md et ADR 0017. |
 | 5C, 6, reste de 7 et 8 | Non implémentés |
+
+UMB-2 et la politique NVIDIA multi-tenant dynamique restent non implémentés.
+UMB-1 utilise les règles et le Gateway 7A/7B existants sans les modifier.
 
 La phase 2 livre IR → matrices → résultat brut → vérification indépendante →
 résultat traçable, avec maintien des routes legacy. Les contraintes numériques et

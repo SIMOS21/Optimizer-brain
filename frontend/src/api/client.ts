@@ -24,6 +24,8 @@ import type {
   FormulationResult,
 } from "./types";
 import { decode, parsePrecise } from "./validation";
+import { canonical } from "./validation";
+import type { GraphDocument, PreparedVariable } from "./types";
 
 const messages: Record<number, string> = {
   401: "Session expirée ou identifiants invalides. Reconnectez-vous.",
@@ -46,6 +48,20 @@ export class ApiError extends Error {
   }
 }
 const changeMessages: Record<string, string> = {
+  UMB_UNIT_INVALID:
+    "Unité refusée par le Brain. Utilisez une unité reconnue (unit, hour, EUR, kg…) ou un produit/quotient compatible.",
+  UMB_GRAPH_INVALID:
+    "Structure refusée : vérifiez les identifiants, départements enregistrés, périmètres de partage, capacités et provenance confirmée.",
+  UMB_VARIABLE_BOUNDS:
+    "La borne inférieure doit être inférieure ou égale à la borne supérieure.",
+  UMB_INTEGER_BOUNDS:
+    "Une variable entière ou binaire exige des bornes entières.",
+  UMB_BINARY_DOMAIN:
+    "Une variable binaire utilise l’unité 1 et des bornes dans [0,1].",
+  UMB_VARIABLE_REFERENCE:
+    "Chaque variable doit avoir un identifiant unique et un département présent dans le graphe.",
+  UMB_SCALAR_BOUNDS_ONLY:
+    "UMB-1 prépare uniquement des variables non indexées à bornes numériques explicites.",
   FORMULATION_INPUT_FORBIDDEN:
     "Le texte contient une donnée sensible ou une instruction interdite. Ne transmettez aucun secret, SQL ou ordre de publication.",
   FORMULATION_INPUT_TOO_COMPLEX:
@@ -145,6 +161,19 @@ export class ApiClient {
             Object.hasOwn(changeMessages, detail.detail.code)
           )
             code = detail.detail.code;
+          if (
+            path.endsWith("/project-builder/validate") &&
+            Array.isArray(detail?.detail) &&
+            detail.detail.some(
+              (e: unknown) =>
+                typeof e === "object" &&
+                e !== null &&
+                "loc" in e &&
+                Array.isArray(e.loc) &&
+                e.loc.at(-1) === "unit",
+            )
+          )
+            code = "UMB_UNIT_INVALID";
         }
         if (response.status === 401 && this.token) {
           this.clear();
@@ -233,6 +262,51 @@ export class ApiClient {
   }
   organizations(): Promise<Organization[]> {
     return this.list("organizations");
+  }
+  async validateProject(
+    org: string,
+    document: GraphDocument,
+    variables: PreparedVariable[],
+    signal?: AbortSignal,
+  ) {
+    const r = await this.request(
+      `/organizations/${encodeURIComponent(org)}/project-builder/validate`,
+      "ProjectValidation",
+      "POST",
+      { document, variables },
+      { signal },
+    );
+    if (
+      r.organization_id !== org ||
+      r.document.graph.organization.id !== document.graph.organization.id ||
+      r.document.graph.organization.version !==
+        document.graph.organization.version.trim() ||
+      r.document.graph.organization.data_snapshot_id !==
+        document.graph.organization.data_snapshot_id.trim()
+    )
+      throw new Error("Validation hors organisation.");
+    return { ...r, document: decode("GraphCreate-Output", r.document) };
+  }
+  async saveProjectGraph(
+    org: string,
+    document: GraphDocument,
+    signal?: AbortSignal,
+  ) {
+    const r = await this.request(
+      `/organizations/${encodeURIComponent(org)}/graphs`,
+      "GraphArtifactResponse",
+      "POST",
+      document,
+      { signal },
+    );
+    if (
+      r.organization_id !== org ||
+      canonical(r.document) !== canonical(document)
+    )
+      throw new Error(
+        "Graphe enregistré incompatible avec la demande. Consultez le registre avant de réessayer.",
+      );
+    return r;
   }
   async organization(id: string): Promise<Organization> {
     const result = await this.request(

@@ -679,6 +679,60 @@
         }
       }
     },
+    "/api/v1/organizations/{organization_id}/project-builder/validate": {
+      "post": {
+        "summary": "Project Builder Validate",
+        "operationId": "project_builder_validate_api_v1_organizations__organization_id__project_builder_validate_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Organization Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectValidationInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectValidation"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/organizations/{organization_id}/graphs": {
       "post": {
         "summary": "Graph Create",
@@ -8081,6 +8135,116 @@
           "policy_content_hash"
         ],
         "title": "PolicyApprovalResponse"
+      },
+      "PreparedVariable-Input": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "variable": {
+            "$ref": "#/components/schemas/Variable-Input"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "variable"
+        ],
+        "title": "PreparedVariable"
+      },
+      "PreparedVariable-Output": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "variable": {
+            "$ref": "#/components/schemas/Variable-Output"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "variable"
+        ],
+        "title": "PreparedVariable"
+      },
+      "ProjectValidation": {
+        "properties": {
+          "organization_id": {
+            "type": "string",
+            "title": "Organization Id"
+          },
+          "document_hash": {
+            "type": "string",
+            "title": "Document Hash"
+          },
+          "document": {
+            "$ref": "#/components/schemas/GraphCreate-Output"
+          },
+          "validation_scope": {
+            "type": "string",
+            "const": "STRUCTURE_AND_VARIABLE_PREPARATION",
+            "title": "Validation Scope",
+            "default": "STRUCTURE_AND_VARIABLE_PREPARATION"
+          },
+          "variable_persistence": {
+            "type": "string",
+            "const": "LOCAL_ONLY",
+            "title": "Variable Persistence",
+            "default": "LOCAL_ONLY"
+          },
+          "resource_status": {
+            "type": "string",
+            "const": "UNMODELED",
+            "title": "Resource Status",
+            "default": "UNMODELED"
+          },
+          "variables": {
+            "items": {
+              "$ref": "#/components/schemas/PreparedVariable-Output"
+            },
+            "type": "array",
+            "title": "Variables"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "organization_id",
+          "document_hash",
+          "document",
+          "variables"
+        ],
+        "title": "ProjectValidation"
+      },
+      "ProjectValidationInput": {
+        "properties": {
+          "document": {
+            "$ref": "#/components/schemas/GraphCreate-Input"
+          },
+          "variables": {
+            "items": {
+              "$ref": "#/components/schemas/PreparedVariable-Input"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Variables"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "document"
+        ],
+        "title": "ProjectValidationInput"
       },
       "ProposalCheck": {
         "properties": {

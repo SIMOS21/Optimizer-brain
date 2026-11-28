@@ -34,6 +34,19 @@ for (const field of Object.values(
 )) {
   field.pattern = "^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?$";
 }
+// UMB-1 also exposes exact canonical parameter values and prepared variable
+// bounds. Accept Pydantic's scientific decimal strings in these OUTPUT fields
+// only. Never parse them as JS numbers or relax the input/model semantics.
+const decimalOutputPattern =
+  "^[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?$";
+runtimeComponents.schemas["Parameter-Output"].properties.value.pattern =
+  decimalOutputPattern;
+for (const field of ["lb", "ub"] as const) {
+  for (const alternative of runtimeComponents.schemas["Variable-Output"]
+    .properties[field].anyOf) {
+    if ("pattern" in alternative) alternative.pattern = decimalOutputPattern;
+  }
+}
 ajv.addSchema({ $id: "urn:brain:contract", components: runtimeComponents });
 
 export function decode<K extends keyof Schemas>(

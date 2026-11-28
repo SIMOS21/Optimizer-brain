@@ -34,6 +34,11 @@ const ConstraintAssistant = lazy(() =>
     default: module.ConstraintAssistant,
   })),
 );
+const ProjectBuilder = lazy(() =>
+  import("../project-builder/ProjectBuilder").then((m) => ({
+    default: m.ProjectBuilder,
+  })),
+);
 
 const ScenarioLab = lazy(() =>
   import("../scenarios/ScenarioLab").then((module) => ({
@@ -836,6 +841,22 @@ export function Workspace({
   return (
     <div className="legacy-workspace">
       <Routes>
+        <Route
+          path="project-builder"
+          element={
+            <Suspense
+              fallback={
+                <Skeleton label="Chargement du constructeur de projet…" />
+              }
+            >
+              <ProjectBuilder
+                client={client}
+                organization={organization}
+                userId={userId}
+              />
+            </Suspense>
+          }
+        />
         <Route
           path="assistant"
           element={

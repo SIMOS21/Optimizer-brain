@@ -34,6 +34,12 @@ from .diagnostics import artifact_diagnostics
 from .comparisons import compare_artifacts
 from .explanations import preview_artifacts, reserve_call, reserve_context
 from .formulation import prepare as prepare_formulation
+from .project_builder import (
+    ProjectValidationInput,
+    ProjectValidation,
+    PreparationError,
+    validate_project,
+)
 from brain.constraint_assistant.contracts import (
     FormulationInput,
     FormulationGenerate,
@@ -517,6 +523,22 @@ def departments(
         "limit": limit,
         "offset": offset,
     }
+
+
+@router.post(
+    "/organizations/{organization_id}/project-builder/validate", response_model=ProjectValidation
+)
+def project_builder_validate(
+    organization_id: str, body: ProjectValidationInput, session: DB, actor: Actor
+) -> ProjectValidation:
+    try:
+        return validate_project(session, actor, organization_id, body)
+    except service.ServiceError as exc:
+        if exc.status != 422:
+            raise
+        raise HTTPException(
+            422, {"code": exc.code if isinstance(exc, PreparationError) else "UMB_GRAPH_INVALID"}
+        ) from None
 
 
 @router.post(

@@ -2,6 +2,12 @@
 
 # Optimization Brain — MVP conservé et Universal Model Kernel
 
+UMB-1 : [créer son projet sans JSON](docs/universal-project-builder.md),
+[choix de conception](docs/decision-records/0017-universal-project-builder-foundations.md)
+et [validation/captures](docs/validation-umb-1.md). Organisation, départements et
+graphe DRAFT persistés ; variables préparées uniquement en mémoire, sans modèle
+ou objectif artificiel. NVIDIA n'est pas requis pour ce parcours.
+
 Le MVP industriel v0.1 reste disponible avec ses routes et ses tests historiques.
 La nouvelle bibliothèque `brain/kernel/` ajoute la DSL v1 stricte, les unités,
 le compilateur vers une IR immuable et la vérification d'un plan fourni.

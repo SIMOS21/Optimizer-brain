@@ -1,6 +1,9 @@
 # Visual Organization Studio — Phase 4B
 
 Une interface de modélisation et de consultation connectée à l'API sécurisée 4A.
+Depuis [UMB-1](universal-project-builder.md), le parcours « Nouveau projet
+d'optimisation » permet de créer une structure sans JSON. Les interfaces
+d'import et d'édition décrites ci-dessous restent disponibles.
 Voir [audit et plan](audit-phase-4b.md), [ADR 0005](decision-records/0005-visual-studio-browser-contracts.md)
 et [résultats de validation](validation-phase-4b.md).
 

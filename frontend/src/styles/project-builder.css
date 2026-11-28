@@ -1,0 +1,113 @@
+.project-builder {
+  min-width: 0;
+}
+.builder-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+.builder-progress {
+  display: flex;
+  gap: 0.6rem;
+  list-style: none;
+  padding: 0;
+  flex-wrap: wrap;
+  margin-block: 1.5rem;
+}
+.builder-progress li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  font-size: 0.85rem;
+  background: #fff;
+}
+.builder-progress li[aria-current] {
+  background: #18334d;
+  color: #fff;
+}
+.builder-progress span {
+  font-weight: 700;
+}
+.builder-step {
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.builder-step .panel {
+  margin-block: 1rem;
+  min-width: 0;
+}
+.project-builder .builder-check {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-block: 0.7rem;
+}
+.project-builder .builder-check input {
+  width: auto;
+  flex: 0 0 auto;
+  margin-top: 0.25rem;
+}
+.builder-records {
+  display: grid;
+  gap: 0.8rem;
+  margin-block: 1rem;
+}
+.builder-records article {
+  border: 1px solid #d5dfeb;
+  border-radius: 0.6rem;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+.builder-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+.project-builder .form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.project-builder label {
+  min-width: 0;
+}
+.project-builder select,
+.project-builder input {
+  max-width: 100%;
+}
+.project-builder form {
+  margin-block: 1rem;
+}
+.project-builder p,
+.project-builder li {
+  overflow-wrap: anywhere;
+}
+.project-builder pre {
+  max-width: 100%;
+  overflow: auto;
+}
+.project-builder .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-block: 1rem;
+}
+@media (max-width: 850px) {
+  .builder-columns,
+  .project-builder .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 450px) {
+  .builder-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .builder-progress li {
+    flex: 1 1 42%;
+  }
+}

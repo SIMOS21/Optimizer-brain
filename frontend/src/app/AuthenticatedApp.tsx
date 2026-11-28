@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Route, Routes, useMatch, useNavigate } from "react-router-dom";
+import { lazy, Suspense, useState } from "react";
+import { Link, Route, Routes, useMatch, useNavigate } from "react-router-dom";
 import { ApiClient } from "../api/client";
 import type { Organization, Schemas } from "../api/types";
 import { useLoad } from "../shared/async";
@@ -17,12 +17,18 @@ type Props = {
   user: Schemas["UserResponse"];
   logout: () => void;
 };
+const ProjectStart = lazy(() =>
+  import("../features/project-builder/ProjectStart").then((m) => ({
+    default: m.ProjectStart,
+  })),
+);
 function AuthenticatedContent({ client, user, logout }: Props) {
   const [revision, setRevision] = useState(0);
   const [identityRevision, setIdentityRevision] = useState(0);
   const [pickerOpen, setPickerOpen] = useState(false);
   const selected = useMatch("/organizations/:organizationId/*")?.params
     .organizationId;
+  const newProject = !!useMatch("/projects/new");
   const navigate = useNavigate();
   const catalog = useLoad(() => client.organizations(), [client, revision]);
   // Resolve deep links independently of catalogue pagination/filtering. Its
@@ -54,7 +60,21 @@ function AuthenticatedContent({ client, user, logout }: Props) {
       onChooseOrganization={() => setPickerOpen(true)}
       logout={logout}
     >
-      {selected ? (
+      {newProject ? (
+        <Suspense fallback={<Skeleton label="Chargement du nouveau projet…" />}>
+          <ProjectStart
+            client={client}
+            organizations={catalog.data}
+            error={catalog.error}
+            onRefresh={() => setRevision((n) => n + 1)}
+            onContinue={(organization) => {
+              client.abort();
+              setRevision((n) => n + 1);
+              navigate(`/organizations/${organization.id}/project-builder`);
+            }}
+          />
+        </Suspense>
+      ) : selected ? (
         active.loading ? (
           <Skeleton label="Chargement de l’organisation autorisée…" />
         ) : active.data ? (
@@ -95,6 +115,11 @@ function AuthenticatedContent({ client, user, logout }: Props) {
           <PageHeader
             eyebrow="VOS ORGANISATIONS"
             title="Votre espace de décision"
+            actions={
+              <Link className="primary" to="/projects/new">
+                Nouveau projet d’optimisation
+              </Link>
+            }
           >
             <p>
               Retrouvez une organisation et accédez à ses modèles, ses
