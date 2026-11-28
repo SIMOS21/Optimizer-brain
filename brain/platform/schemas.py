@@ -136,6 +136,15 @@ class CompositionDocument(StrictModel):
     resource_traces: list[ResourceTraceDocument]
 
 
+class ModelPreview(StrictModel):
+    organization_id: str
+    graph_snapshot_id: str
+    graph_content_hash: str
+    content_hash: str
+    validation_scope: Literal["COMPILED_NOT_SOLVED"] = "COMPILED_NOT_SOLVED"
+    document: CompositionDocument
+
+
 class RunDocument(StrictModel):
     solve: dict[str, JsonValue]
     report: dict[str, JsonValue]

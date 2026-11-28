@@ -8,6 +8,12 @@ et [validation/captures](docs/validation-umb-1.md). Organisation, départements 
 graphe DRAFT persistés ; variables préparées uniquement en mémoire, sans modèle
 ou objectif artificiel. NVIDIA n'est pas requis pour ce parcours.
 
+UMB-2 : [construire un modèle mathématique sans JSON](docs/visual-mathematical-model-builder.md),
+[ADR 0018](docs/decision-records/0018-visual-mathematical-model-builder.md),
+[validation/captures](docs/validation-umb-2.md). Variables, imports explicites,
+consommations, contraintes HARD et objectif unique ; compilation serveur puis
+vrai modèle DRAFT, publication et lancement distincts dans Optimization Center.
+
 Le MVP industriel v0.1 reste disponible avec ses routes et ses tests historiques.
 La nouvelle bibliothèque `brain/kernel/` ajoute la DSL v1 stricte, les unités,
 le compilateur vers une IR immuable et la vérification d'un plan fourni.

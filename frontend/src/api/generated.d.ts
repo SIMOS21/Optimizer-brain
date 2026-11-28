@@ -263,6 +263,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organizations/{organization_id}/model-builder/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Model Builder Preview */
+        post: operations["model_builder_preview_api_v1_organizations__organization_id__model_builder_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/{organization_id}/model-versions": {
         parameters: {
             query?: never;
@@ -2232,6 +2249,24 @@ export interface components {
             /** Objectives */
             objectives: components["schemas"]["Objective-Output"][];
         };
+        /** ModelPreview */
+        ModelPreview: {
+            /** Organization Id */
+            organization_id: string;
+            /** Graph Snapshot Id */
+            graph_snapshot_id: string;
+            /** Graph Content Hash */
+            graph_content_hash: string;
+            /** Content Hash */
+            content_hash: string;
+            /**
+             * Validation Scope
+             * @default COMPILED_NOT_SOLVED
+             * @constant
+             */
+            validation_scope: "COMPILED_NOT_SOLVED";
+            document: components["schemas"]["CompositionDocument"];
+        };
         /** Objective */
         "Objective-Input": {
             /** Source */
@@ -3748,6 +3783,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GraphArtifactResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    model_builder_preview_api_v1_organizations__organization_id__model_builder_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModelCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelPreview"];
                 };
             };
             /** @description Validation Error */

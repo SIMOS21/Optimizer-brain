@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 from starlette.responses import Response
 
 from brain.kernel.schema import _invalid_constant, _unique_object
-from brain.organization.composition import checksum
+from brain.organization.composition import CompositionError, canonical_json, checksum
 from . import auth, service, scenarios, change_policies, scenario_changes
 from .change_contracts import (
     ChangePolicyCreate,
@@ -94,6 +94,7 @@ from .schemas import (
     MembershipSet,
     MembershipResponse,
     ModelCreate,
+    ModelPreview,
     OptimizationJobCreate,
     OptimizationJobResponse,
     OrganizationCreate,
@@ -585,6 +586,25 @@ def graph_publish(organization_id: str, identity: str, session: DB, actor: Actor
     return artifact_view(
         service.publish(session, actor, organization_id, identity, model=False), detail=True
     )
+
+
+@router.post("/organizations/{organization_id}/model-builder/preview", response_model=ModelPreview)
+def model_builder_preview(
+    organization_id: str, body: ModelCreate, session: DB, actor: Actor
+) -> object:
+    try:
+        _, graph, composition = service.prepare_model(session, actor, organization_id, body)
+    except CompositionError as exc:
+        # Closed compiler code only: never echo raw input or arbitrary exception text.
+        raise HTTPException(422, {"code": "UMB_MODEL_" + exc.code}) from None
+    document = composition.to_dict()
+    return {
+        "organization_id": organization_id,
+        "graph_snapshot_id": graph.id,
+        "graph_content_hash": graph.content_hash,
+        "content_hash": checksum(canonical_json(document)),
+        "document": document,
+    }
 
 
 @router.post(

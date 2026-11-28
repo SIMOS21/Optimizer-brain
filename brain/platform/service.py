@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from brain.kernel.schema import Parameter
 from brain.kernel.units import parse_unit
 from brain.organization import compose_organization_model
-from brain.organization.composition import canonical_json, checksum
+from brain.organization.composition import Composition, canonical_json, checksum
 from brain.organization.schema import OrganizationGraph
 from brain.organization.reporting import build_report
 from brain.solvers.contracts import SolveResult
@@ -294,15 +294,17 @@ def get_model(session: Session, organization_id: str, identity: str) -> ModelVer
     return record
 
 
-def create_model(
+def prepare_model(
     session: Session,
     user: User,
     organization_id: str,
     body: ModelCreate,
     *,
     allow_draft_graph: bool = False,
-) -> ModelVersion:
-    scope = tenant(session, user, organization_id, roles=("ADMIN", "BUILDER"), lock=True)
+    lock: bool = False,
+) -> tuple[Tenant, GraphSnapshot, Composition]:
+    """Shared read-only gate for preview and creation; never solves or persists."""
+    scope = tenant(session, user, organization_id, roles=("ADMIN", "BUILDER"), lock=lock)
     graph = get_graph(session, organization_id, body.graph_snapshot_id)
     composition = compose_organization_model(body.model)
     if (
@@ -320,6 +322,21 @@ def create_model(
         from .scenario_changes import protect_graph_reuse
 
         protect_graph_reuse(session, user, organization_id, graph.id, payload)
+    return scope, graph, composition
+
+
+def create_model(
+    session: Session,
+    user: User,
+    organization_id: str,
+    body: ModelCreate,
+    *,
+    allow_draft_graph: bool = False,
+) -> ModelVersion:
+    scope, graph, composition = prepare_model(
+        session, user, organization_id, body, allow_draft_graph=allow_draft_graph, lock=True
+    )
+    payload = canonical_json(composition.to_dict())
     existing = session.scalar(
         select(ModelVersion).where(
             ModelVersion.organization_id == organization_id,

@@ -48,6 +48,31 @@ export class ApiError extends Error {
   }
 }
 const changeMessages: Record<string, string> = {
+  UMB_MODEL_INVALID_BOUNDS:
+    "La borne inférieure d’une variable dépasse sa borne supérieure.",
+  UMB_MODEL_INVALID_DOMAIN:
+    "Vérifiez les bornes entières des variables discrètes et le domaine binaire [0,1] sans dimension.",
+  UMB_MODEL_UNKNOWN_PARAMETER:
+    "Un paramètre référencé est absent du modèle ou du registre publié.",
+  UMB_MODEL_UNIT_MISMATCH:
+    "Les dimensions des termes, coefficients et bornes ne sont pas compatibles.",
+  UMB_MODEL_OWNERSHIP:
+    "Le département propriétaire déclaré ne correspond pas à la déclaration d’origine.",
+  UMB_MODEL_VARIABLE_COLLISION:
+    "Une variable ne peut être déclarée qu’une seule fois dans les fragments.",
+  UMB_MODEL_UNDECLARED_REFERENCE:
+    "Ajoutez un import explicite de la variable ou du paramètre dans le fragment concerné.",
+  UMB_MODEL_UNKNOWN_VARIABLE: "Une expression référence une variable inconnue.",
+  UMB_MODEL_UNKNOWN_REFERENCE:
+    "Une expression référence un identifiant inconnu.",
+  UMB_MODEL_DUPLICATE_ID:
+    "Des identifiants sont dupliqués. Chaque déclaration doit être unique.",
+  UMB_MODEL_UNAPPROVED:
+    "Confirmez les déclarations de provenance avant la compilation.",
+  UMB_MODEL_VERSION_CONFLICT:
+    "Une version de déclaration ou d’import ne correspond plus à sa référence. Corrigez l’import explicitement.",
+  UMB_MODEL_RESOURCE_SCOPE:
+    "Ce département n’est pas autorisé par le périmètre publié de la ressource.",
   UMB_UNIT_INVALID:
     "Unité refusée par le Brain. Utilisez une unité reconnue (unit, hour, EUR, kg…) ou un produit/quotient compatible.",
   UMB_GRAPH_INVALID:
@@ -162,7 +187,8 @@ export class ApiClient {
           )
             code = detail.detail.code;
           if (
-            path.endsWith("/project-builder/validate") &&
+            (path.endsWith("/project-builder/validate") ||
+              path.endsWith("/model-builder/preview")) &&
             Array.isArray(detail?.detail) &&
             detail.detail.some(
               (e: unknown) =>
@@ -170,7 +196,7 @@ export class ApiClient {
                 e !== null &&
                 "loc" in e &&
                 Array.isArray(e.loc) &&
-                e.loc.at(-1) === "unit",
+                ["unit", "coefficient_unit"].includes(String(e.loc.at(-1))),
             )
           )
             code = "UMB_UNIT_INVALID";
@@ -262,6 +288,61 @@ export class ApiClient {
   }
   organizations(): Promise<Organization[]> {
     return this.list("organizations");
+  }
+  async previewModel(
+    org: string,
+    body: Schemas["ModelCreate"],
+    signal?: AbortSignal,
+  ) {
+    const result = await this.request(
+      `/organizations/${encodeURIComponent(org)}/model-builder/preview`,
+      "ModelPreview",
+      "POST",
+      body,
+      { signal },
+    );
+    if (
+      result.organization_id !== org ||
+      result.graph_snapshot_id !== body.graph_snapshot_id ||
+      result.document.organization_model.graph.organization.id !==
+        body.model.graph.organization.id ||
+      result.document.dsl.id !== body.model.model_id ||
+      result.document.dsl.model_version !==
+        body.model.model_version.replace(
+          /^\p{White_Space}+|\p{White_Space}+$/gu,
+          "",
+        )
+    )
+      throw new Error(
+        "Prévisualisation incompatible avec le modèle sélectionné.",
+      );
+    return result;
+  }
+  async saveBuiltModel(
+    org: string,
+    preview: Schemas["ModelPreview"],
+    signal?: AbortSignal,
+  ) {
+    const saved = await this.request(
+      `/organizations/${encodeURIComponent(org)}/model-versions`,
+      "ModelArtifactResponse",
+      "POST",
+      {
+        graph_snapshot_id: preview.graph_snapshot_id,
+        model: preview.document.organization_model,
+      },
+      { signal },
+    );
+    if (
+      saved.organization_id !== org ||
+      saved.graph_snapshot_id !== preview.graph_snapshot_id ||
+      saved.content_hash !== preview.content_hash ||
+      canonical(saved.document) !== canonical(preview.document)
+    )
+      throw new Error(
+        "Le modèle enregistré ne correspond pas à la compilation validée. Consultez les versions avant de réessayer.",
+      );
+    return saved;
   }
   async validateProject(
     org: string,

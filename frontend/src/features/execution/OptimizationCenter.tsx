@@ -1,5 +1,10 @@
 import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import {
+  Link,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import { ApiClient, canBuild } from "../../api/client";
 import type { Artifact, Organization } from "../../api/types";
 import { useLoad } from "../../shared/async";
@@ -108,7 +113,18 @@ export function OptimizationCenter({
   const { mode } = usePresentation();
   const { jobId } = useParams();
   const navigate = useNavigate();
-  const [selected, select] = useState("");
+  const [search] = useSearchParams();
+  const [selected, select] = useState(() => {
+    const requested = search.get("model") ?? "";
+    return models.some(
+      (m) =>
+        m.id === requested &&
+        m.organization_id === organization.id &&
+        m.state === "PUBLISHED",
+    )
+      ? requested
+      : "";
+  });
   const [offset, setOffset] = useState(0);
   const [revision, setRevision] = useState(0);
   const [selectionLocked, setSelectionLocked] = useState(false);

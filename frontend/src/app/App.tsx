@@ -45,7 +45,7 @@ export function App() {
         navigate(
           location.pathname.startsWith("/organizations/") ||
             location.pathname === "/projects/new"
-            ? location.pathname
+            ? location.pathname + location.search
             : "/",
         );
       }}

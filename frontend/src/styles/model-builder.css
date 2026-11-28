@@ -1,0 +1,130 @@
+.math-builder {
+  max-width: 1400px;
+  margin-inline: auto;
+  min-width: 0;
+}
+.math-builder .panel {
+  margin-block: 1rem;
+  min-width: 0;
+}
+.math-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 1rem;
+}
+.math-steps [aria-current="step"] {
+  border-color: var(--accent, #227167);
+  background: #e6f1ef;
+  color: #163f39;
+}
+.math-fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.math-builder form {
+  border-top: 1px solid #dce4e4;
+  padding-block: 1.1rem;
+  margin-top: 1rem;
+  min-width: 0;
+}
+.math-builder .form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 1rem;
+}
+.math-builder input,
+.math-builder select {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+.math-term {
+  display: grid;
+  grid-template-columns: minmax(180px, 2fr) repeat(2, minmax(140px, 1fr)) auto;
+  gap: 0.75rem;
+  align-items: end;
+  margin-block: 0.75rem;
+}
+.math-builder fieldset {
+  min-width: 0;
+}
+.math-builder .math-check {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 0.7rem;
+  margin-block: 1rem;
+}
+.math-builder .math-check input {
+  width: auto;
+  flex: 0 0 auto;
+  margin-top: 0.3rem;
+}
+.math-records {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: 1rem;
+}
+.math-records article {
+  border: 1px solid #dce4e4;
+  border-radius: 0.65rem;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+.math-builder button,
+.math-builder a {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.math-builder button {
+  margin: 0.15rem;
+}
+.math-expression,
+.math-hash {
+  overflow-wrap: anywhere;
+}
+.math-expression {
+  padding: 0.8rem;
+  background: #f0f5f5;
+  border-radius: 0.4rem;
+}
+.math-builder .model-inspector,
+.math-builder .table-scroll {
+  max-width: 100%;
+  min-width: 0;
+}
+.math-builder .model-inspector table {
+  min-width: 700px;
+}
+.math-builder .model-inspector td:nth-child(2) {
+  min-width: 240px;
+}
+.math-builder .model-inspector code {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.math-builder .table-scroll {
+  overflow-x: auto;
+}
+.math-step-actions {
+  margin-top: 1.5rem;
+}
+@media (max-width: 850px) {
+  .math-term {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 480px) {
+  .math-term {
+    grid-template-columns: 1fr;
+  }
+  .math-steps button {
+    flex: 1 1 45%;
+  }
+  .math-builder .actions {
+    flex-wrap: wrap;
+  }
+}

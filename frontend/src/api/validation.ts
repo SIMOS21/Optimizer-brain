@@ -47,6 +47,15 @@ for (const field of ["lb", "ub"] as const) {
     if ("pattern" in alternative) alternative.pattern = decimalOutputPattern;
   }
 }
+// Same exact Decimal serialization for UMB-2 compiled coefficients and RHS.
+for (const alternatives of [
+  runtimeComponents.schemas["Term-Output"].properties.coefficient.anyOf,
+  runtimeComponents.schemas["Constraint-Output"].properties.rhs.anyOf,
+]) {
+  for (const alternative of alternatives) {
+    if ("pattern" in alternative) alternative.pattern = decimalOutputPattern;
+  }
+}
 ajv.addSchema({ $id: "urn:brain:contract", components: runtimeComponents });
 
 export function decode<K extends keyof Schemas>(

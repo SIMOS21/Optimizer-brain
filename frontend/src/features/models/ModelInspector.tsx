@@ -17,7 +17,13 @@ function scalar(value: Scalar | null) {
     ? `paramètre(${value.parameter})`
     : text(value);
 }
-export function ModelInspector({ document }: { document: Composition }) {
+export function ModelInspector({
+  document,
+  expert = true,
+}: {
+  document: Composition;
+  expert?: boolean;
+}) {
   const dsl = document.dsl;
   return (
     <div className="model-inspector">
@@ -43,7 +49,12 @@ export function ModelInspector({ document }: { document: Composition }) {
           </div>
         ))}
         <h3>Contraintes compilées · {dsl.constraints.length}</h3>
-        <div className="table-scroll">
+        <div
+          className="table-scroll"
+          tabIndex={0}
+          role="region"
+          aria-label="Tableau des contraintes compilées"
+        >
           <table>
             <thead>
               <tr>
@@ -102,7 +113,12 @@ export function ModelInspector({ document }: { document: Composition }) {
       </section>
       <section className="panel">
         <h2>Variables de décision</h2>
-        <div className="table-scroll">
+        <div
+          className="table-scroll"
+          tabIndex={0}
+          role="region"
+          aria-label="Tableau des variables de décision"
+        >
           <table>
             <thead>
               <tr>
@@ -131,7 +147,12 @@ export function ModelInspector({ document }: { document: Composition }) {
       </section>
       <section className="panel">
         <h2>Paramètres et provenance</h2>
-        <div className="table-scroll">
+        <div
+          className="table-scroll"
+          tabIndex={0}
+          role="region"
+          aria-label="Tableau des paramètres et provenance"
+        >
           <table>
             <thead>
               <tr>
@@ -169,15 +190,19 @@ export function ModelInspector({ document }: { document: Composition }) {
           <dt>Manifeste de composition</dt>
           <dd>{document.composition_manifest_hash}</dd>
         </dl>
-        <JsonView title="IR originale enregistrée" value={document.ir} />
-        <JsonView
-          title="Chemins de provenance des contraintes"
-          value={document.constraint_traces}
-        />
-        <JsonView
-          title="Source organisationnelle complète"
-          value={document.organization_model}
-        />
+        {expert && (
+          <>
+            <JsonView title="IR originale enregistrée" value={document.ir} />
+            <JsonView
+              title="Chemins de provenance des contraintes"
+              value={document.constraint_traces}
+            />
+            <JsonView
+              title="Source organisationnelle complète"
+              value={document.organization_model}
+            />
+          </>
+        )}
       </section>
     </div>
   );
