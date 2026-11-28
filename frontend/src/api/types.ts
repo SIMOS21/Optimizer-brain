@@ -35,6 +35,11 @@ export type ExplanationResponse = Schemas["ExplanationResponse"];
 export type FormulationInput = Schemas["FormulationInput"];
 export type FormulationPreview = Schemas["FormulationPreview"];
 export type FormulationResult = Schemas["FormulationResult"];
+export type PreparedVariable = Schemas["PreparedVariable-Input"];
+export type ProjectValidation = Omit<
+  Schemas["ProjectValidation"],
+  "document"
+> & { document: GraphDocument };
 export type ModelSource = Schemas["OrganizationModel-Output"];
 export type Composition = Schemas["CompositionDocument"];
 export type Json = Schemas["JsonValue"];

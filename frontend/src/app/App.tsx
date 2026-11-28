@@ -43,7 +43,8 @@ export function App() {
         setUser(current);
         setNotice(undefined);
         navigate(
-          location.pathname.startsWith("/organizations/")
+          location.pathname.startsWith("/organizations/") ||
+            location.pathname === "/projects/new"
             ? location.pathname
             : "/",
         );

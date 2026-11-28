@@ -194,6 +194,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organizations/{organization_id}/project-builder/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Project Builder Validate */
+        post: operations["project_builder_validate_api_v1_organizations__organization_id__project_builder_validate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/{organization_id}/graphs": {
         parameters: {
             query?: never;
@@ -2573,6 +2590,52 @@ export interface components {
             /** Policy Content Hash */
             policy_content_hash: string;
         };
+        /** PreparedVariable */
+        "PreparedVariable-Input": {
+            /** Name */
+            name: string;
+            variable: components["schemas"]["Variable-Input"];
+        };
+        /** PreparedVariable */
+        "PreparedVariable-Output": {
+            /** Name */
+            name: string;
+            variable: components["schemas"]["Variable-Output"];
+        };
+        /** ProjectValidation */
+        ProjectValidation: {
+            /** Organization Id */
+            organization_id: string;
+            /** Document Hash */
+            document_hash: string;
+            document: components["schemas"]["GraphCreate-Output"];
+            /**
+             * Validation Scope
+             * @default STRUCTURE_AND_VARIABLE_PREPARATION
+             * @constant
+             */
+            validation_scope: "STRUCTURE_AND_VARIABLE_PREPARATION";
+            /**
+             * Variable Persistence
+             * @default LOCAL_ONLY
+             * @constant
+             */
+            variable_persistence: "LOCAL_ONLY";
+            /**
+             * Resource Status
+             * @default UNMODELED
+             * @constant
+             */
+            resource_status: "UNMODELED";
+            /** Variables */
+            variables: components["schemas"]["PreparedVariable-Output"][];
+        };
+        /** ProjectValidationInput */
+        ProjectValidationInput: {
+            document: components["schemas"]["GraphCreate-Input"];
+            /** Variables */
+            variables?: components["schemas"]["PreparedVariable-Input"][];
+        };
         /** ProposalCheck */
         ProposalCheck: {
             /** Code */
@@ -3517,6 +3580,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DepartmentResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    project_builder_validate_api_v1_organizations__organization_id__project_builder_validate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectValidationInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectValidation"];
                 };
             };
             /** @description Validation Error */
