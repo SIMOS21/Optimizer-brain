@@ -44,6 +44,11 @@ const ModelBuilder = lazy(() =>
     default: m.ModelBuilder,
   })),
 );
+const DataWorkspace = lazy(() =>
+  import("../workspace/DataWorkspace").then((m) => ({
+    default: m.DataWorkspace,
+  })),
+);
 
 const ScenarioLab = lazy(() =>
   import("../scenarios/ScenarioLab").then((module) => ({
@@ -846,6 +851,16 @@ export function Workspace({
   return (
     <div className="legacy-workspace">
       <Routes>
+        <Route
+          path="data"
+          element={
+            <Suspense
+              fallback={<Skeleton label="Chargement des données du projet…" />}
+            >
+              <DataWorkspace client={client} organization={organization} />
+            </Suspense>
+          }
+        />
         <Route
           path="model-builder"
           element={

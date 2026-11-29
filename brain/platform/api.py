@@ -30,6 +30,20 @@ from .change_contracts import (
 )
 from .change_errors import ChangeError, ChangeErrorResponse
 from .models import ScenarioChangePolicy
+from . import data_workspace, workspaces
+from brain.data_catalog.contracts import CsvImport, CsvFile, CsvFilePreview
+from brain.data_catalog.csv_import import probe_csv, CsvImportError
+from .data_workspace import (
+    DataImportPreview,
+    DataImportCommit,
+    DataResponse,
+    DataSummary,
+    DataGraphInput,
+    DataGraphPreview,
+    DataGraphCommit,
+)
+from .workspace_contracts import WorkspaceSave, WorkspaceResponse
+from .models import DataSnapshot, GraphDataSnapshot
 from .diagnostics import artifact_diagnostics
 from .comparisons import compare_artifacts
 from .explanations import preview_artifacts, reserve_call, reserve_context
@@ -193,6 +207,151 @@ CHANGE_RESPONSES: dict[int | str, dict[str, Any]] = {
 }
 
 router = APIRouter(prefix="/api/v1", route_class=SecureJSONRoute)
+
+
+@router.post("/organizations/{organization_id}/data/csv-preview", response_model=CsvFilePreview)
+def data_csv_preview(
+    organization_id: str, body: CsvFile, actor: Actor, session: DB
+) -> CsvFilePreview:
+    service.tenant(session, actor, organization_id, roles=("ADMIN", "BUILDER"))
+    try:
+        return probe_csv(body)
+    except CsvImportError as exc:
+        raise service.ServiceError(422, str(exc)) from None
+
+
+@router.post(
+    "/organizations/{organization_id}/data/import-preview", response_model=DataImportPreview
+)
+def data_import_preview(
+    organization_id: str, body: CsvImport, actor: Actor, session: DB
+) -> DataImportPreview:
+    return data_workspace.preview_import(session, actor, organization_id, body)
+
+
+@router.post(
+    "/organizations/{organization_id}/data/snapshots", response_model=DataResponse, status_code=201
+)
+def data_snapshot_create(
+    organization_id: str, body: DataImportCommit, actor: Actor, session: DB
+) -> DataResponse:
+    return data_workspace.create_snapshot(session, actor, organization_id, body)
+
+
+@router.get("/organizations/{organization_id}/data/snapshots", response_model=Page[DataSummary])
+def data_snapshots(
+    organization_id: str,
+    actor: Actor,
+    session: DB,
+    limit: int = Query(20, ge=1, le=20),
+    offset: int = Query(0, ge=0),
+) -> Page[DataSummary]:
+    service.tenant(session, actor, organization_id)
+    records = session.scalars(
+        select(DataSnapshot)
+        .where(DataSnapshot.organization_id == organization_id)
+        .order_by(DataSnapshot.created_at.desc(), DataSnapshot.id)
+        .limit(limit)
+        .offset(offset)
+    )
+    return Page(
+        items=[data_workspace.snapshot_summary(session, organization_id, r) for r in records],
+        limit=limit,
+        offset=offset,
+    )
+
+
+@router.get(
+    "/organizations/{organization_id}/data/snapshots/{identity}", response_model=DataResponse
+)
+def data_snapshot_detail(
+    organization_id: str, identity: str, actor: Actor, session: DB
+) -> DataResponse:
+    service.tenant(session, actor, organization_id)
+    return data_workspace.snapshot_view(
+        session, organization_id, data_workspace.get_snapshot(session, organization_id, identity)
+    )
+
+
+@router.post("/organizations/{organization_id}/data/graph-preview", response_model=DataGraphPreview)
+def data_graph_preview(
+    organization_id: str, body: DataGraphInput, actor: Actor, session: DB
+) -> DataGraphPreview:
+    return data_workspace.preview_graph(session, actor, organization_id, body)
+
+
+@router.post(
+    "/organizations/{organization_id}/data/graphs",
+    response_model=GraphArtifactResponse,
+    status_code=201,
+)
+def data_graph_create(
+    organization_id: str, body: DataGraphCommit, actor: Actor, session: DB
+) -> GraphArtifactResponse:
+    return GraphArtifactResponse.model_validate(
+        artifact_view(
+            data_workspace.create_graph(session, actor, organization_id, body), detail=True
+        )
+    )
+
+
+@router.get(
+    "/organizations/{organization_id}/graphs/{identity}/data-snapshots",
+    response_model=Page[DataResponse],
+)
+def graph_data_snapshots(
+    organization_id: str, identity: str, actor: Actor, session: DB
+) -> Page[DataResponse]:
+    service.tenant(session, actor, organization_id)
+    service.get_graph(session, organization_id, identity)
+    ids = session.scalars(
+        select(GraphDataSnapshot.data_snapshot_id)
+        .where(
+            GraphDataSnapshot.organization_id == organization_id,
+            GraphDataSnapshot.graph_snapshot_id == identity,
+        )
+        .order_by(GraphDataSnapshot.data_snapshot_id)
+    )
+    records = [
+        data_workspace.snapshot_view(
+            session, organization_id, data_workspace.get_snapshot(session, organization_id, i)
+        )
+        for i in ids
+    ]
+    return Page(items=records, limit=len(records), offset=0)
+
+
+@router.post(
+    "/organizations/{organization_id}/workspaces", response_model=WorkspaceResponse, status_code=201
+)
+def workspace_save(
+    organization_id: str, body: WorkspaceSave, actor: Actor, session: DB
+) -> WorkspaceResponse:
+    return workspaces.save(session, actor, organization_id, body)
+
+
+@router.get("/organizations/{organization_id}/workspaces", response_model=Page[WorkspaceResponse])
+def workspace_list(
+    organization_id: str,
+    actor: Actor,
+    session: DB,
+    limit: int = Query(20, ge=1, le=50),
+    offset: int = Query(0, ge=0),
+) -> Page[WorkspaceResponse]:
+    return Page(
+        items=workspaces.latest(session, actor, organization_id, limit, offset),
+        limit=limit,
+        offset=offset,
+    )
+
+
+@router.get(
+    "/organizations/{organization_id}/workspaces/{identity}", response_model=WorkspaceResponse
+)
+def workspace_detail(
+    organization_id: str, identity: str, actor: Actor, session: DB
+) -> WorkspaceResponse:
+    return workspaces.get(session, actor, organization_id, identity)
 
 
 @router.post(

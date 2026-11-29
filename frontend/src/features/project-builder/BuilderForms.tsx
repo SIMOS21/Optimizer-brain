@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useBufferedState, useBufferedField } from "../workspace/buffer-state";
 import type { Department, Schemas } from "../../api/types";
 import type { EdgeDraft, ResourceDraft, VariableDraft } from "./draft";
 
@@ -37,9 +37,9 @@ export function DepartmentForm({
   userId: string;
   onSave: (key: string, name: string, owner: string) => void;
 }) {
-  const [key, setKey] = useState(""),
-    [name, setName] = useState(""),
-    [owner, setOwner] = useState("");
+  const [key, setKey] = useBufferedField("department", "key", ""),
+    [name, setName] = useBufferedField("department", "name", ""),
+    [owner, setOwner] = useBufferedField("department", "owner", "");
   return (
     <form
       onSubmit={(e) => {
@@ -93,7 +93,8 @@ export function ResourceForm({
   onAdd: (r: ResourceDraft) => void;
   onCancel: () => void;
 }) {
-  const [r, set] = useState<ResourceDraft>(
+  const [r, set] = useBufferedState<ResourceDraft>(
+    "resource",
     initial || {
       id: "",
       name: "",
@@ -264,9 +265,19 @@ export function RelationForm({
   resources: ResourceDraft[];
   onAdd: (e: EdgeDraft) => void;
 }) {
-  const [type, setType] = useState<EdgeDraft["type"]>("USES_RESOURCE"),
-    [source, setSource] = useState(""),
-    [target, setTarget] = useState("");
+  const [relation, setRelation] = useBufferedState<EdgeDraft>("relation", {
+    id: "",
+    type: "USES_RESOURCE",
+    source_id: "",
+    target_id: "",
+  });
+  const { type, source_id: source, target_id: target } = relation;
+  const setType = (type: EdgeDraft["type"]) =>
+      setRelation((p) => ({ ...p, type })),
+    setSource = (source_id: string) =>
+      setRelation((p) => ({ ...p, source_id })),
+    setTarget = (target_id: string) =>
+      setRelation((p) => ({ ...p, target_id }));
   const targets =
     type === "DEPENDS_ON"
       ? departments
@@ -357,7 +368,8 @@ export function VariableForm({
   onAdd: (v: VariableDraft) => void;
   onCancel: () => void;
 }) {
-  const [v, set] = useState<VariableDraft>(
+  const [v, set] = useBufferedState<VariableDraft>(
+    "variable",
     initial || {
       id: "",
       name: "",

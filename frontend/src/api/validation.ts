@@ -41,6 +41,12 @@ const decimalOutputPattern =
   "^[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?$";
 runtimeComponents.schemas["Parameter-Output"].properties.value.pattern =
   decimalOutputPattern;
+for (const field of ["minimum", "maximum"] as const) {
+  for (const alternative of runtimeComponents.schemas["CsvMapping-Output"]
+    .properties[field].anyOf) {
+    if ("pattern" in alternative) alternative.pattern = decimalOutputPattern;
+  }
+}
 for (const field of ["lb", "ub"] as const) {
   for (const alternative of runtimeComponents.schemas["Variable-Output"]
     .properties[field].anyOf) {

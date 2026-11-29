@@ -1,4 +1,5 @@
 import { lazy, Suspense, useRef, useState } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import { Link } from "react-router-dom";
 import {
   ApiError,
@@ -11,6 +12,7 @@ import type {
   GraphDocument,
   Organization,
   ProjectValidation,
+  Schemas,
 } from "../../api/types";
 import { canonical } from "../../api/validation";
 import { useLoad } from "../../shared/async";
@@ -33,6 +35,8 @@ import {
 } from "./BuilderForms";
 import { useBuilderAction } from "./useBuilderAction";
 import "../../styles/project-builder.css";
+import { FormBufferProvider, type FormBuffers } from "../workspace/buffers";
+import { PrivateDraftPanel } from "../workspace/PrivateDraftPanel";
 
 const GraphCanvas = lazy(() =>
   import("../graph/GraphCanvas").then((m) => ({ default: m.GraphCanvas })),
@@ -58,21 +62,37 @@ export function ProjectBuilder({
 }) {
   return (
     <BuilderSession
-      key={organization.id}
+      key={`${organization.id}-${organization.role}-${userId}`}
       client={client}
       organization={organization}
       userId={userId}
     />
   );
 }
-function BuilderSession({
+function BuilderSession(props: {
+  client: ApiClient;
+  organization: Organization;
+  userId: string;
+}) {
+  const [buffers, setBuffers] = useState<FormBuffers>({});
+  return (
+    <FormBufferProvider values={buffers} change={setBuffers}>
+      <BuilderForm {...props} buffers={buffers} setBuffers={setBuffers} />
+    </FormBufferProvider>
+  );
+}
+function BuilderForm({
   client,
   organization,
   userId,
+  buffers,
+  setBuffers,
 }: {
   client: ApiClient;
   organization: Organization;
   userId: string;
+  buffers: FormBuffers;
+  setBuffers: Dispatch<SetStateAction<FormBuffers>>;
 }) {
   const { mode } = usePresentation();
   const [step, setStep] = useState(1),
@@ -160,6 +180,7 @@ function BuilderSession({
         : resources.map((x, i) => (i === resourceEdit ? r : x)),
     );
     setResourceEdit(null);
+    setBuffers((p) => ({ ...p, resource: undefined }));
     setFormGeneration((n) => n + 1);
   }
   function addVariable(v: VariableDraft) {
@@ -174,6 +195,7 @@ function BuilderSession({
         : variables.map((x, i) => (i === variableEdit ? v : x)),
     );
     setVariableEdit(null);
+    setBuffers((p) => ({ ...p, variable: undefined }));
     setFormGeneration((n) => n + 1);
   }
   function validate() {
@@ -284,6 +306,49 @@ function BuilderSession({
       </>
     );
   const frozen = action.busy || !!pendingSave || !!saved;
+  const workspace: Schemas["StructureDraft-Input"] = {
+    kind: "STRUCTURE_FORM",
+    schema_version: "UMB3.1",
+    step,
+    descriptions,
+    resources,
+    variables,
+    edges,
+    resource_edit: resourceEdit,
+    variable_edit: variableEdit,
+    version,
+    snapshot,
+    source,
+    buffers,
+  };
+  function resume(value: Schemas["WorkspaceResponse"]["document"]) {
+    if (value.kind !== "STRUCTURE_FORM") return;
+    setStep(value.step ?? 1);
+    setDescriptions(value.descriptions ?? {});
+    setResources(
+      (value.resources ?? []).map((r) => ({ ...r, shared: r.shared ?? [] })),
+    );
+    setVariables(value.variables ?? []);
+    setEdges(value.edges ?? []);
+    setResourceEdit(value.resource_edit ?? null);
+    setVariableEdit(value.variable_edit ?? null);
+    setVersion(value.version ?? "");
+    setSnapshot(value.snapshot ?? "");
+    setSource(value.source ?? "");
+    setBuffers(
+      Object.fromEntries(
+        Object.entries(value.buffers ?? {}).filter(([, v]) => v !== null),
+      ),
+    );
+    setFormGeneration((n) => n + 1);
+    setDepartmentGeneration((n) => n + 1);
+    setConfirmed(false);
+    setValidated(undefined);
+    setPendingSave(undefined);
+    setSaved(undefined);
+    setPublishConfirm(false);
+    action.setError(undefined);
+  }
   return (
     <div className="project-builder">
       <PageHeader
@@ -295,6 +360,13 @@ function BuilderSession({
           l’autorité sur vos droits.
         </p>
       </PageHeader>
+      <PrivateDraftPanel
+        client={client}
+        organization={organization}
+        document={workspace}
+        disabled={action.busy || !!pendingSave}
+        resume={resume}
+      />
       <ol className="builder-progress" aria-label="Progression de création">
         {steps.map((s, i) => (
           <li key={s} aria-current={step === i ? "step" : undefined}>
@@ -305,9 +377,9 @@ function BuilderSession({
       </ol>
       <p className="notice">
         Organisation et départements enregistrés restent conservés après un
-        retour arrière. Ressources, relations et variables restent locales
-        jusqu’à l’enregistrement explicite du graphe. Les variables ne seront
-        pas persistées dans UMB-1.
+        retour arrière. Enregistrez votre formulaire privé pour conserver
+        ressources, relations et variables préparées. Ce brouillon est distinct
+        du graphe et du modèle publiés.
       </p>
       <h2 ref={heading} tabIndex={-1}>
         Étape {step + 1} sur 7 · {steps[step]}
@@ -392,6 +464,7 @@ function BuilderSession({
                         return;
                       }
                       changed();
+                      setBuffers((p) => ({ ...p, department: undefined }));
                       setDepartmentGeneration((n) => n + 1);
                       setRevision((n) => n + 1);
                     },
@@ -423,7 +496,11 @@ function BuilderSession({
               }
               source={source}
               onAdd={addResource}
-              onCancel={() => setResourceEdit(null)}
+              onCancel={() => {
+                setResourceEdit(null);
+                setBuffers((p) => ({ ...p, resource: undefined }));
+                setFormGeneration((n) => n + 1);
+              }}
             />
             <h3>Ressources du brouillon local · {resources.length}</h3>
             <div className="builder-records">
@@ -436,7 +513,13 @@ function BuilderSession({
                   </p>
                   <StatusChip>NON MODÉLISÉE</StatusChip>
                   <div className="actions">
-                    <button onClick={() => setResourceEdit(i)}>
+                    <button
+                      onClick={() => {
+                        setBuffers((p) => ({ ...p, resource: undefined }));
+                        setResourceEdit(i);
+                        setFormGeneration((n) => n + 1);
+                      }}
+                    >
                       Corriger {r.name}
                     </button>
                     <button
@@ -504,8 +587,9 @@ function BuilderSession({
           <section className="panel">
             <p className="notice">
               Préparation locale uniquement : ces variables appartiendront aux
-              fragments mathématiques en UMB-2. Elles ne sont pas enregistrées
-              dans le graphe et seront perdues en quittant ce parcours.
+              fragments mathématiques. Elles ne sont pas enregistrées dans le
+              graphe. Enregistrez votre brouillon privé pour les retrouver et
+              les copier explicitement dans le constructeur mathématique.
             </p>
             <VariableForm
               key={`${formGeneration}:${variableEdit}`}
@@ -514,7 +598,11 @@ function BuilderSession({
                 variableEdit === null ? undefined : variables[variableEdit]
               }
               onAdd={addVariable}
-              onCancel={() => setVariableEdit(null)}
+              onCancel={() => {
+                setVariableEdit(null);
+                setBuffers((p) => ({ ...p, variable: undefined }));
+                setFormGeneration((n) => n + 1);
+              }}
             />
             <div className="builder-records">
               {variables.map((v, i) => (
@@ -525,7 +613,13 @@ function BuilderSession({
                     {v.department} · NON ENREGISTRÉE
                   </p>
                   <div className="actions">
-                    <button onClick={() => setVariableEdit(i)}>
+                    <button
+                      onClick={() => {
+                        setBuffers((p) => ({ ...p, variable: undefined }));
+                        setVariableEdit(i);
+                        setFormGeneration((n) => n + 1);
+                      }}
+                    >
                       Corriger {v.name}
                     </button>
                     <button

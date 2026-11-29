@@ -72,6 +72,11 @@ function view(client: ApiClient, org: Organization = organization) {
 }
 function setup() {
   const client = new ApiClient();
+  vi.spyOn(client, "workspaces").mockResolvedValue({
+    items: [],
+    limit: 20,
+    offset: 0,
+  });
   vi.spyOn(client, "departments").mockResolvedValue(departments);
   vi.spyOn(client, "memberships").mockResolvedValue([
     {
@@ -116,6 +121,9 @@ it("saves and rereads only a graph DRAFT, without solving or automatic publicati
     screen.getByRole("button", { name: "Enregistrer le graphe DRAFT" }),
   );
   await screen.findByRole("region", { name: "Graphe enregistré" });
+  expect(
+    screen.getByRole("button", { name: "Enregistrer mon brouillon privé" }),
+  ).toBeEnabled();
   expect(s.save).toHaveBeenCalledTimes(1);
   expect(solve).not.toHaveBeenCalled();
   expect(s.request).not.toHaveBeenCalled();

@@ -48,6 +48,38 @@ export class ApiError extends Error {
   }
 }
 const changeMessages: Record<string, string> = {
+  WORKSPACE_STALE_REVISION:
+    "Ce brouillon a une nouvelle révision. Actualisez et reprenez-la avant d’enregistrer ; aucune saisie n’a été écrasée.",
+  WORKSPACE_MUTATION_REUSED:
+    "Cette identité d’enregistrement correspond à un autre contenu. Reprenez la version serveur.",
+  WORKSPACE_SIZE_LIMIT:
+    "Le brouillon dépasse 256 KiB. Réduisez le nombre de lignes ou la longueur des libellés.",
+  WORKSPACE_STORAGE_LIMIT:
+    "La limite de conservation des brouillons de ce compte est atteinte (10 MiB par organisation).",
+  WORKSPACE_REVISION_LIMIT:
+    "Ce brouillon a atteint 256 révisions. Créez un nouveau brouillon avec un autre identifiant.",
+  DATA_PUBLISHED_MODEL_CHANGE_USE_POLICY:
+    "Cette donnée est utilisée par un modèle publié. Proposez sa modification dans Scenario Lab avec une politique autorisée.",
+  DATA_CONTROLLED_SCENARIO_USE_POLICY:
+    "Cette structure appartient à un scénario gouverné. Utilisez sa politique de modification.",
+  DATA_VARIABLE_DECLARATION_MISMATCH:
+    "Les variables du modèle ne correspondent pas exactement aux variables du snapshot lié. Copiez ces préparations puis contrôlez leurs déclarations.",
+  DATA_PREVIEW_CHANGED:
+    "Le contenu, les droits ou la provenance ne correspondent plus à la prévisualisation. Validez à nouveau avant de confirmer.",
+  DATA_VERSION_CONFLICT:
+    "Cette version de données existe avec un autre contenu ou auteur. Choisissez une nouvelle version.",
+  DATA_OVERLAPPING_ENTRIES:
+    "Plusieurs snapshots déclarent le même identifiant. Sélectionnez un seul jeu par variable ou paramètre.",
+  DATA_SNAPSHOT_SIZE_LIMIT:
+    "Les données normalisées dépassent 1 MiB. Réduisez la taille du fichier ou des métadonnées.",
+  DATA_STORAGE_LIMIT:
+    "La limite du catalogue de cette organisation est atteinte (100 MiB).",
+  CSV_UTF8_REQUIRED: "Le fichier doit utiliser l’encodage UTF-8.",
+  CSV_SIZE_LIMIT: "Le fichier CSV dépasse 2 MiB.",
+  CSV_HEADER_INVALID:
+    "Les en-têtes doivent être uniques, non vides et sans espaces en début ou en fin.",
+  CSV_ROW_LIMIT: "Le fichier contient trop de lignes pour ce type d’import.",
+  CSV_COLUMN_UNKNOWN: "Le mapping référence une colonne absente du fichier.",
   UMB_MODEL_INVALID_BOUNDS:
     "La borne inférieure d’une variable dépasse sa borne supérieure.",
   UMB_MODEL_INVALID_DOMAIN:
@@ -175,11 +207,19 @@ export class ApiClient {
       controller.signal.throwIfAborted();
       if (!response.ok) {
         let code: string | undefined;
-        if ([403, 409, 422, 429, 502, 503, 504].includes(response.status)) {
+        if (
+          [403, 409, 413, 422, 429, 502, 503, 504].includes(response.status)
+        ) {
           // Only closed public codes are displayed. Never echo arbitrary server text.
           const detail = (await response.json().catch(() => null)) as {
             detail?: { code?: unknown };
           } | null;
+          const detailValue: unknown = detail?.detail;
+          if (
+            typeof detailValue === "string" &&
+            Object.hasOwn(changeMessages, detailValue)
+          )
+            code = detailValue;
           controller.signal.throwIfAborted();
           if (
             typeof detail?.detail?.code === "string" &&
@@ -236,6 +276,18 @@ export class ApiClient {
     });
     this.token = result.access_token;
     return this.request("/auth/me", "UserResponse");
+  }
+  workspaces(organizationId: string, offset = 0) {
+    return this.request(
+      `/organizations/${organizationId}/workspaces?limit=20&offset=${offset}`,
+      "Page_WorkspaceResponse_",
+    );
+  }
+  dataForGraph(organizationId: string, graphId: string) {
+    return this.request(
+      `/organizations/${organizationId}/graphs/${graphId}/data-snapshots`,
+      "Page_DataResponse_",
+    );
   }
   async logout() {
     // Logout returns no document, and the local session is always discarded.

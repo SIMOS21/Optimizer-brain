@@ -19,6 +19,10 @@ import { VariableEditor, ImportEditor, ExpressionEditor } from "./Forms";
 import { emptyDraft, expression, modelRequest } from "./draft";
 import type { MathDraft } from "./draft";
 import "../../styles/model-builder.css";
+import { FormBufferProvider, type FormBuffers } from "../workspace/buffers";
+import { PrivateDraftPanel } from "../workspace/PrivateDraftPanel";
+import { mathForm } from "../workspace/normalize";
+import { PreparedVariables } from "../workspace/PreparedVariables";
 
 type Props = { client: ApiClient; organization: Organization };
 const steps = [
@@ -65,9 +69,10 @@ function ModelBuilderScope({ client, organization }: Props) {
       <section className="panel">
         <h2>Choisir un graphe existant</h2>
         <p>
-          Les préparations de variables UMB-1 n’étaient pas enregistrées dans le
-          graphe. Aucune variable n’est restaurée automatiquement. Les nouvelles
-          lignes restent locales jusqu’à l’enregistrement du modèle.
+          Aucune variable n’est restaurée automatiquement. Les variables ne sont
+          pas enregistrées dans le graphe. Vous pouvez copier explicitement les
+          préparations de vos brouillons privés et des snapshots liés, puis
+          sauvegarder votre formulaire avant de le valider.
         </p>
         {graphs.loading ? (
           <Skeleton label="Chargement des graphes…" />
@@ -159,7 +164,8 @@ function MathWorkspace({
   const [draft, setDraft] = useState<MathDraft>(emptyDraft),
     [step, setStep] = useState(0),
     [serial, setSerial] = useState(0);
-  const [editing, setEditing] = useState<{ kind: string; id: string }>(),
+  const [buffers, setBuffers] = useState<FormBuffers>({});
+  const [editing, setEditing] = useState<Schemas["EditingForm"]>(),
     [confirmed, setConfirmed] = useState(false),
     [saveConfirm, setSaveConfirm] = useState(false),
     [publishConfirm, setPublishConfirm] = useState(false);
@@ -179,6 +185,19 @@ function MathWorkspace({
   }
   function finish() {
     setEditing(undefined);
+    const name =
+      step === 0
+        ? "variable"
+        : step === 1
+          ? "resource"
+          : step === 2
+            ? "constraint"
+            : "objective";
+    setBuffers((p) => ({
+      ...p,
+      [name]: undefined,
+      ...(step === 0 ? { imported: undefined } : {}),
+    }));
     setSerial((n) => n + 1);
   }
   function remove(kind: "variables" | "constraints", id: string) {
@@ -276,7 +295,47 @@ function MathWorkspace({
     );
   }
   return (
-    <>
+    <FormBufferProvider values={buffers} change={setBuffers}>
+      <PrivateDraftPanel
+        client={client}
+        organization={organization}
+        disabled={action.busy || !!pending}
+        document={{
+          kind: "MATH_FORM",
+          schema_version: "UMB3.1",
+          graph_snapshot_id: graph.id,
+          graph_content_hash: graph.content_hash,
+          step,
+          draft,
+          buffers,
+          editing: editing ?? null,
+        }}
+        resume={(value) => {
+          if (
+            value.kind !== "MATH_FORM" ||
+            value.graph_snapshot_id !== graph.id ||
+            value.graph_content_hash !== graph.content_hash
+          )
+            return;
+          setDraft(mathForm(value.draft));
+          setStep(value.step ?? 0);
+          setEditing(value.editing ?? undefined);
+          setBuffers(
+            Object.fromEntries(
+              Object.entries(value.buffers ?? {}).filter(([, v]) => v !== null),
+            ),
+          );
+          setSerial((n) => n + 1);
+          setConfirmed(false);
+          setSaveConfirm(false);
+          setPublishConfirm(false);
+          setPreview(undefined);
+          setPending(undefined);
+          setSaved(undefined);
+          uncertain.current = false;
+          action.setError(undefined);
+        }}
+      />
       <nav className="math-steps" aria-label="Étapes du modèle">
         {steps.map((s, i) => (
           <button
@@ -286,7 +345,6 @@ function MathWorkspace({
             aria-current={step === i ? "step" : undefined}
             onClick={() => {
               setStep(i);
-              setEditing(undefined);
               setSerial((n) => n + 1);
             }}
           >
@@ -303,6 +361,29 @@ function MathWorkspace({
         >
           {step === 0 && (
             <>
+              <PreparedVariables
+                client={client}
+                organization={organization}
+                graph={graph}
+                disabled={action.busy || !!pending || !!saved}
+                accept={(variables) => {
+                  const ids = new Set(draft.variables.map((v) => v.id));
+                  if (
+                    variables.some((v) => ids.has(v.id)) ||
+                    new Set(variables.map((v) => v.id)).size !==
+                      variables.length
+                  ) {
+                    action.setError(
+                      "La copie créerait des identifiants de variables dupliqués. Aucune variable n’a été ajoutée.",
+                    );
+                    return;
+                  }
+                  change((d) => ({
+                    ...d,
+                    variables: [...d.variables, ...variables],
+                  }));
+                }}
+              />
               <h3>Identité et provenance du nouveau modèle</h3>
               <div className="form-grid">
                 {(
@@ -380,6 +461,7 @@ function MathWorkspace({
                     <button
                       type="button"
                       onClick={() => {
+                        setBuffers((p) => ({ ...p, variable: undefined }));
                         setEditing({ kind: "variable", id: v.id });
                         setSerial((n) => n + 1);
                       }}
@@ -470,6 +552,7 @@ function MathWorkspace({
                     <button
                       type="button"
                       onClick={() => {
+                        setBuffers((p) => ({ ...p, resource: undefined }));
                         setEditing({
                           kind: "use",
                           id: `${u.department}/${u.id}`,
@@ -543,6 +626,7 @@ function MathWorkspace({
                     <button
                       type="button"
                       onClick={() => {
+                        setBuffers((p) => ({ ...p, constraint: undefined }));
                         setEditing({ kind: "rule", id: c.id });
                         setSerial((n) => n + 1);
                       }}
@@ -794,7 +878,7 @@ function MathWorkspace({
             disabled={step === 0 || action.busy || !!pending || !!saved}
             onClick={() => {
               setStep((s) => s - 1);
-              finish();
+              setSerial((n) => n + 1);
             }}
           >
             Étape précédente
@@ -804,13 +888,13 @@ function MathWorkspace({
             disabled={step === 5 || action.busy || !!pending || !!saved}
             onClick={() => {
               setStep((s) => s + 1);
-              finish();
+              setSerial((n) => n + 1);
             }}
           >
             Étape suivante
           </button>
         </div>
       </section>
-    </>
+    </FormBufferProvider>
   );
 }

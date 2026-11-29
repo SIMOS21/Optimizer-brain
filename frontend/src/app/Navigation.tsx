@@ -70,6 +70,12 @@ export function Navigation({
         <span>Nouveau projet d’optimisation</span>
       </NavLink>
       {organizationId && (
+        <NavLink to={base + "/data"} onClick={onNavigate}>
+          <Icon kind="list" />
+          <span>Données de mon projet</span>
+        </NavLink>
+      )}
+      {organizationId && (
         <NavLink to={base + "/model-builder"} onClick={onNavigate}>
           <Icon kind="nodes" />
           <span>Construire mon modèle mathématique</span>

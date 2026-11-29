@@ -5,6 +5,619 @@
     "version": "0.4c.0"
   },
   "paths": {
+    "/api/v1/organizations/{organization_id}/data/csv-preview": {
+      "post": {
+        "summary": "Data Csv Preview",
+        "operationId": "data_csv_preview_api_v1_organizations__organization_id__data_csv_preview_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Organization Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CsvFile"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CsvFilePreview"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/{organization_id}/data/import-preview": {
+      "post": {
+        "summary": "Data Import Preview",
+        "operationId": "data_import_preview_api_v1_organizations__organization_id__data_import_preview_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Organization Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CsvImport"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataImportPreview"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/{organization_id}/data/snapshots": {
+      "post": {
+        "summary": "Data Snapshot Create",
+        "operationId": "data_snapshot_create_api_v1_organizations__organization_id__data_snapshots_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Organization Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataImportCommit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Data Snapshots",
+        "operationId": "data_snapshots_api_v1_organizations__organization_id__data_snapshots_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Organization Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 20,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_DataSummary_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/{organization_id}/data/snapshots/{identity}": {
+      "get": {
+        "summary": "Data Snapshot Detail",
+        "operationId": "data_snapshot_detail_api_v1_organizations__organization_id__data_snapshots__identity__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Organization Id"
+            }
+          },
+          {
+            "name": "identity",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Identity"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/{organization_id}/data/graph-preview": {
+      "post": {
+        "summary": "Data Graph Preview",
+        "operationId": "data_graph_preview_api_v1_organizations__organization_id__data_graph_preview_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Organization Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataGraphInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataGraphPreview"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/{organization_id}/data/graphs": {
+      "post": {
+        "summary": "Data Graph Create",
+        "operationId": "data_graph_create_api_v1_organizations__organization_id__data_graphs_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Organization Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataGraphCommit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphArtifactResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/{organization_id}/graphs/{identity}/data-snapshots": {
+      "get": {
+        "summary": "Graph Data Snapshots",
+        "operationId": "graph_data_snapshots_api_v1_organizations__organization_id__graphs__identity__data_snapshots_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Organization Id"
+            }
+          },
+          {
+            "name": "identity",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Identity"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_DataResponse_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/{organization_id}/workspaces": {
+      "post": {
+        "summary": "Workspace Save",
+        "operationId": "workspace_save_api_v1_organizations__organization_id__workspaces_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Organization Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkspaceSave"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Workspace List",
+        "operationId": "workspace_list_api_v1_organizations__organization_id__workspaces_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Organization Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_WorkspaceResponse_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/{organization_id}/workspaces/{identity}": {
+      "get": {
+        "summary": "Workspace Detail",
+        "operationId": "workspace_detail_api_v1_organizations__organization_id__workspaces__identity__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Organization Id"
+            }
+          },
+          {
+            "name": "identity",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Identity"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/organizations/{organization_id}/constraint-assistant/preview": {
       "post": {
         "summary": "Formulation Preview",
@@ -4956,6 +5569,951 @@
         ],
         "title": "ControlledScenarioDocument"
       },
+      "CsvFile": {
+        "properties": {
+          "separator": {
+            "type": "string",
+            "enum": [
+              ",",
+              ";",
+              "\t"
+            ],
+            "title": "Separator",
+            "default": ","
+          },
+          "content_base64": {
+            "type": "string",
+            "maxLength": 2796204,
+            "minLength": 1,
+            "title": "Content Base64"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "content_base64"
+        ],
+        "title": "CsvFile"
+      },
+      "CsvFilePreview": {
+        "properties": {
+          "file_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "File Hash"
+          },
+          "headers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Headers"
+          },
+          "sample": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Sample"
+          },
+          "rows": {
+            "type": "integer",
+            "title": "Rows"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_hash",
+          "headers",
+          "sample",
+          "rows"
+        ],
+        "title": "CsvFilePreview"
+      },
+      "CsvImport": {
+        "properties": {
+          "separator": {
+            "type": "string",
+            "enum": [
+              ",",
+              ";",
+              "\t"
+            ],
+            "title": "Separator",
+            "default": ","
+          },
+          "content_base64": {
+            "type": "string",
+            "maxLength": 2796204,
+            "minLength": 1,
+            "title": "Content Base64"
+          },
+          "schema_version": {
+            "type": "string",
+            "const": "UMB3.1",
+            "title": "Schema Version",
+            "default": "UMB3.1"
+          },
+          "key": {
+            "type": "string",
+            "maxLength": 100,
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+            "title": "Key"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Version"
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Source"
+          },
+          "source_graph_id": {
+            "type": "string",
+            "maxLength": 36,
+            "minLength": 1,
+            "title": "Source Graph Id"
+          },
+          "expected_graph_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Expected Graph Hash"
+          },
+          "mapping": {
+            "$ref": "#/components/schemas/CsvMapping-Input"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "content_base64",
+          "key",
+          "version",
+          "source",
+          "source_graph_id",
+          "expected_graph_hash",
+          "mapping"
+        ],
+        "title": "CsvImport"
+      },
+      "CsvIssue": {
+        "properties": {
+          "row": {
+            "type": "integer",
+            "title": "Row"
+          },
+          "source_line": {
+            "type": "integer",
+            "title": "Source Line"
+          },
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "row",
+          "source_line",
+          "field",
+          "code"
+        ],
+        "title": "CsvIssue"
+      },
+      "CsvMapping-Input": {
+        "properties": {
+          "unit": {
+            "type": "string",
+            "maxLength": 128,
+            "title": "Unit"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "PARAMETER",
+              "VARIABLE",
+              "RESOURCE_CAPACITY"
+            ],
+            "title": "Kind"
+          },
+          "columns": {
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 128,
+              "minLength": 1
+            },
+            "propertyNames": {
+              "enum": [
+                "id",
+                "name",
+                "value",
+                "department",
+                "type",
+                "lb",
+                "ub"
+              ]
+            },
+            "type": "object",
+            "maxProperties": 7,
+            "minProperties": 1,
+            "title": "Columns"
+          },
+          "minimum": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 128,
+                    "pattern": "^[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?$"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "description": "Décimal fini ; 100 chiffres, exposant [-100,100]. Chaîne recommandée."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minimum"
+          },
+          "maximum": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 128,
+                    "pattern": "^[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?$"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "description": "Décimal fini ; 100 chiffres, exposant [-100,100]. Chaîne recommandée."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maximum"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "unit",
+          "kind",
+          "columns"
+        ],
+        "title": "CsvMapping"
+      },
+      "CsvMapping-Output": {
+        "properties": {
+          "unit": {
+            "type": "string",
+            "maxLength": 128,
+            "title": "Unit"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "PARAMETER",
+              "VARIABLE",
+              "RESOURCE_CAPACITY"
+            ],
+            "title": "Kind"
+          },
+          "columns": {
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 128,
+              "minLength": 1
+            },
+            "propertyNames": {
+              "enum": [
+                "id",
+                "name",
+                "value",
+                "department",
+                "type",
+                "lb",
+                "ub"
+              ]
+            },
+            "type": "object",
+            "maxProperties": 7,
+            "minProperties": 1,
+            "title": "Columns"
+          },
+          "minimum": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minimum"
+          },
+          "maximum": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maximum"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "unit",
+          "kind",
+          "columns"
+        ],
+        "title": "CsvMapping"
+      },
+      "CsvPreview": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "UMB3.1",
+            "title": "Schema Version",
+            "default": "UMB3.1"
+          },
+          "file_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "File Hash"
+          },
+          "headers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Headers"
+          },
+          "sample": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Sample"
+          },
+          "entries": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ImportedParameter"
+                },
+                {
+                  "$ref": "#/components/schemas/ImportedVariable"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "PARAMETER": "#/components/schemas/ImportedParameter",
+                  "RESOURCE_CAPACITY": "#/components/schemas/ImportedParameter",
+                  "VARIABLE": "#/components/schemas/ImportedVariable"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Entries"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/CsvIssue"
+            },
+            "type": "array",
+            "title": "Errors"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/CsvQuality"
+          },
+          "valid": {
+            "type": "boolean",
+            "title": "Valid"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_hash",
+          "headers",
+          "sample",
+          "entries",
+          "errors",
+          "quality",
+          "valid"
+        ],
+        "title": "CsvPreview"
+      },
+      "CsvQuality": {
+        "properties": {
+          "rows": {
+            "type": "integer",
+            "title": "Rows"
+          },
+          "valid_rows": {
+            "type": "integer",
+            "title": "Valid Rows"
+          },
+          "invalid_rows": {
+            "type": "integer",
+            "title": "Invalid Rows"
+          },
+          "error_count": {
+            "type": "integer",
+            "title": "Error Count"
+          },
+          "errors_truncated": {
+            "type": "boolean",
+            "title": "Errors Truncated"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rows",
+          "valid_rows",
+          "invalid_rows",
+          "error_count",
+          "errors_truncated"
+        ],
+        "title": "CsvQuality"
+      },
+      "DataDocument": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "UMB3.1",
+            "title": "Schema Version",
+            "default": "UMB3.1"
+          },
+          "classification": {
+            "type": "string",
+            "const": "PRIVATE",
+            "title": "Classification",
+            "default": "PRIVATE"
+          },
+          "organization_id": {
+            "type": "string",
+            "title": "Organization Id"
+          },
+          "author_id": {
+            "type": "string",
+            "title": "Author Id"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "source_graph_id": {
+            "type": "string",
+            "title": "Source Graph Id"
+          },
+          "source_graph_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Source Graph Hash"
+          },
+          "file_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "File Hash"
+          },
+          "separator": {
+            "type": "string",
+            "title": "Separator"
+          },
+          "mapping": {
+            "$ref": "#/components/schemas/CsvMapping-Output"
+          },
+          "headers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Headers"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/CsvQuality"
+          },
+          "entries": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ImportedParameter"
+                },
+                {
+                  "$ref": "#/components/schemas/ImportedVariable"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "PARAMETER": "#/components/schemas/ImportedParameter",
+                  "RESOURCE_CAPACITY": "#/components/schemas/ImportedParameter",
+                  "VARIABLE": "#/components/schemas/ImportedVariable"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Entries"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "organization_id",
+          "author_id",
+          "key",
+          "version",
+          "source",
+          "source_graph_id",
+          "source_graph_hash",
+          "file_hash",
+          "separator",
+          "mapping",
+          "headers",
+          "quality",
+          "entries"
+        ],
+        "title": "DataDocument"
+      },
+      "DataGraphCommit": {
+        "properties": {
+          "confirm_provenance": {
+            "type": "boolean",
+            "const": true,
+            "title": "Confirm Provenance"
+          },
+          "request": {
+            "$ref": "#/components/schemas/DataGraphInput"
+          },
+          "expected_preview_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Expected Preview Hash"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "confirm_provenance",
+          "request",
+          "expected_preview_hash"
+        ],
+        "title": "DataGraphCommit"
+      },
+      "DataGraphInput": {
+        "properties": {
+          "source_graph_id": {
+            "type": "string",
+            "maxLength": 36,
+            "minLength": 1,
+            "title": "Source Graph Id"
+          },
+          "expected_graph_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Expected Graph Hash"
+          },
+          "data_snapshot_ids": {
+            "items": {
+              "type": "string",
+              "maxLength": 36,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Data Snapshot Ids"
+          },
+          "graph_version": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Graph Version"
+          },
+          "data_snapshot_label": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Data Snapshot Label"
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Source"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source_graph_id",
+          "expected_graph_hash",
+          "data_snapshot_ids",
+          "graph_version",
+          "data_snapshot_label",
+          "source"
+        ],
+        "title": "DataGraphInput"
+      },
+      "DataGraphPreview": {
+        "properties": {
+          "organization_id": {
+            "type": "string",
+            "title": "Organization Id"
+          },
+          "preview_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Preview Hash"
+          },
+          "document": {
+            "$ref": "#/components/schemas/GraphCreate-Output"
+          },
+          "data_snapshot_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Data Snapshot Ids"
+          },
+          "variables": {
+            "items": {
+              "$ref": "#/components/schemas/ImportedVariable"
+            },
+            "type": "array",
+            "title": "Variables"
+          },
+          "scope": {
+            "type": "string",
+            "const": "DATA_PREPARATION_NOT_SOLVED",
+            "title": "Scope",
+            "default": "DATA_PREPARATION_NOT_SOLVED"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "organization_id",
+          "preview_hash",
+          "document",
+          "data_snapshot_ids",
+          "variables"
+        ],
+        "title": "DataGraphPreview"
+      },
+      "DataImportCommit": {
+        "properties": {
+          "confirm_provenance": {
+            "type": "boolean",
+            "const": true,
+            "title": "Confirm Provenance"
+          },
+          "request": {
+            "$ref": "#/components/schemas/CsvImport"
+          },
+          "expected_preview_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Expected Preview Hash"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "confirm_provenance",
+          "request",
+          "expected_preview_hash"
+        ],
+        "title": "DataImportCommit"
+      },
+      "DataImportPreview": {
+        "properties": {
+          "organization_id": {
+            "type": "string",
+            "title": "Organization Id"
+          },
+          "source_graph_id": {
+            "type": "string",
+            "title": "Source Graph Id"
+          },
+          "source_graph_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Source Graph Hash"
+          },
+          "preview_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Preview Hash"
+          },
+          "report": {
+            "$ref": "#/components/schemas/CsvPreview"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "organization_id",
+          "source_graph_id",
+          "source_graph_hash",
+          "preview_hash",
+          "report"
+        ],
+        "title": "DataImportPreview"
+      },
+      "DataMetadata": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "UMB3.1",
+            "title": "Schema Version",
+            "default": "UMB3.1"
+          },
+          "classification": {
+            "type": "string",
+            "const": "PRIVATE",
+            "title": "Classification",
+            "default": "PRIVATE"
+          },
+          "organization_id": {
+            "type": "string",
+            "title": "Organization Id"
+          },
+          "author_id": {
+            "type": "string",
+            "title": "Author Id"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "source_graph_id": {
+            "type": "string",
+            "title": "Source Graph Id"
+          },
+          "source_graph_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Source Graph Hash"
+          },
+          "file_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "File Hash"
+          },
+          "separator": {
+            "type": "string",
+            "title": "Separator"
+          },
+          "mapping": {
+            "$ref": "#/components/schemas/CsvMapping-Output"
+          },
+          "headers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Headers"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/CsvQuality"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "organization_id",
+          "author_id",
+          "key",
+          "version",
+          "source",
+          "source_graph_id",
+          "source_graph_hash",
+          "file_hash",
+          "separator",
+          "mapping",
+          "headers",
+          "quality"
+        ],
+        "title": "DataMetadata"
+      },
+      "DataResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "organization_id": {
+            "type": "string",
+            "title": "Organization Id"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "created_by": {
+            "type": "string",
+            "title": "Created By"
+          },
+          "created_at": {
+            "type": "integer",
+            "title": "Created At"
+          },
+          "content_hash": {
+            "type": "string",
+            "title": "Content Hash"
+          },
+          "document": {
+            "$ref": "#/components/schemas/DataDocument"
+          },
+          "graph_consumers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Graph Consumers"
+          },
+          "model_consumers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Model Consumers"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "organization_id",
+          "key",
+          "version",
+          "created_by",
+          "created_at",
+          "content_hash",
+          "document",
+          "graph_consumers",
+          "model_consumers"
+        ],
+        "title": "DataResponse"
+      },
+      "DataSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "organization_id": {
+            "type": "string",
+            "title": "Organization Id"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "created_by": {
+            "type": "string",
+            "title": "Created By"
+          },
+          "created_at": {
+            "type": "integer",
+            "title": "Created At"
+          },
+          "content_hash": {
+            "type": "string",
+            "title": "Content Hash"
+          },
+          "document": {
+            "$ref": "#/components/schemas/DataMetadata"
+          },
+          "graph_consumers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Graph Consumers"
+          },
+          "model_consumers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Model Consumers"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "organization_id",
+          "key",
+          "version",
+          "created_by",
+          "created_at",
+          "content_hash",
+          "document",
+          "graph_consumers",
+          "model_consumers"
+        ],
+        "title": "DataSummary"
+      },
       "DecisionDifference": {
         "properties": {
           "id": {
@@ -5103,6 +6661,31 @@
           "name"
         ],
         "title": "DepartmentCreate"
+      },
+      "DepartmentForm": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Key",
+            "default": ""
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Name",
+            "default": ""
+          },
+          "owner": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Owner",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "DepartmentForm"
       },
       "DepartmentFragment-Input": {
         "properties": {
@@ -5705,6 +7288,66 @@
         ],
         "title": "DiagnosticsResponse"
       },
+      "EdgeForm": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Id",
+            "default": ""
+          },
+          "source_id": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Source Id",
+            "default": ""
+          },
+          "target_id": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Target Id",
+            "default": ""
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "DEPENDS_ON",
+              "USES_RESOURCE"
+            ],
+            "title": "Type",
+            "default": "DEPENDS_ON"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "EdgeForm"
+      },
+      "EditingForm": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "variable",
+              "rule",
+              "use",
+              "objective"
+            ],
+            "title": "Kind"
+          },
+          "id": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "id"
+        ],
+        "title": "EditingForm"
+      },
       "ExpectedPolicy": {
         "properties": {
           "expected_policy_content_hash": {
@@ -5970,6 +7613,91 @@
           "run_id"
         ],
         "title": "ExplanationSelection"
+      },
+      "ExpressionBuffer": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Id",
+            "default": ""
+          },
+          "owner": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Owner",
+            "default": ""
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Unit",
+            "default": ""
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Source",
+            "default": ""
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Version",
+            "default": ""
+          },
+          "terms": {
+            "items": {
+              "$ref": "#/components/schemas/TermForm"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Terms"
+          },
+          "operator": {
+            "type": "string",
+            "enum": [
+              "<=",
+              ">=",
+              "=="
+            ],
+            "title": "Operator",
+            "default": "<="
+          },
+          "rhs_kind": {
+            "type": "string",
+            "enum": [
+              "NUMBER",
+              "PARAMETER"
+            ],
+            "title": "Rhs Kind",
+            "default": "NUMBER"
+          },
+          "rhs": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Rhs",
+            "default": ""
+          },
+          "resource": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Resource",
+            "default": ""
+          },
+          "sense": {
+            "type": "string",
+            "enum": [
+              "MAX",
+              "MIN"
+            ],
+            "title": "Sense",
+            "default": "MAX"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ExpressionBuffer"
       },
       "Finding": {
         "properties": {
@@ -6635,6 +8363,139 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "ImportForm": {
+        "properties": {
+          "department": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Department",
+            "default": ""
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "VARIABLE",
+              "PARAMETER"
+            ],
+            "title": "Kind",
+            "default": "VARIABLE"
+          },
+          "id": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Id",
+            "default": ""
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner"
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Unit",
+            "default": ""
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Version",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ImportForm"
+      },
+      "ImportedParameter": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "PARAMETER",
+              "RESOURCE_CAPACITY"
+            ],
+            "title": "Kind"
+          },
+          "id": {
+            "type": "string",
+            "maxLength": 100,
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+            "title": "Id"
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Id"
+          },
+          "owner_department": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Department"
+          },
+          "parameter": {
+            "$ref": "#/components/schemas/Parameter-Output"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "id",
+          "parameter"
+        ],
+        "title": "ImportedParameter"
+      },
+      "ImportedVariable": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "VARIABLE",
+            "title": "Kind",
+            "default": "VARIABLE"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "variable": {
+            "$ref": "#/components/schemas/Variable-Output"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "variable"
+        ],
+        "title": "ImportedVariable"
+      },
       "JsonValue": {},
       "LiteralEvidence": {
         "properties": {
@@ -6701,6 +8562,414 @@
           "password"
         ],
         "title": "LoginRequest"
+      },
+      "MathBuffers-Input": {
+        "properties": {
+          "variable": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VariableForm"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "imported": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImportForm"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resource": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExpressionBuffer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "constraint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExpressionBuffer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "objective": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExpressionBuffer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "MathBuffers"
+      },
+      "MathBuffers-Output": {
+        "properties": {
+          "variable": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VariableForm"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "imported": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImportForm"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resource": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExpressionBuffer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "constraint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExpressionBuffer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "objective": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExpressionBuffer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "MathBuffers"
+      },
+      "MathDraft-Input": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "MATH_FORM",
+            "title": "Kind",
+            "default": "MATH_FORM"
+          },
+          "schema_version": {
+            "type": "string",
+            "const": "UMB3.1",
+            "title": "Schema Version",
+            "default": "UMB3.1"
+          },
+          "graph_snapshot_id": {
+            "type": "string",
+            "maxLength": 36,
+            "minLength": 1,
+            "title": "Graph Snapshot Id"
+          },
+          "graph_content_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Graph Content Hash"
+          },
+          "step": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Step",
+            "default": 0
+          },
+          "draft": {
+            "$ref": "#/components/schemas/MathForm-Input"
+          },
+          "editing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EditingForm"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "buffers": {
+            "$ref": "#/components/schemas/MathBuffers-Input"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "graph_snapshot_id",
+          "graph_content_hash"
+        ],
+        "title": "MathDraft"
+      },
+      "MathDraft-Output": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "MATH_FORM",
+            "title": "Kind",
+            "default": "MATH_FORM"
+          },
+          "schema_version": {
+            "type": "string",
+            "const": "UMB3.1",
+            "title": "Schema Version",
+            "default": "UMB3.1"
+          },
+          "graph_snapshot_id": {
+            "type": "string",
+            "maxLength": 36,
+            "minLength": 1,
+            "title": "Graph Snapshot Id"
+          },
+          "graph_content_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Graph Content Hash"
+          },
+          "step": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Step",
+            "default": 0
+          },
+          "draft": {
+            "$ref": "#/components/schemas/MathForm-Output"
+          },
+          "editing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EditingForm"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "buffers": {
+            "$ref": "#/components/schemas/MathBuffers-Output"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "graph_snapshot_id",
+          "graph_content_hash"
+        ],
+        "title": "MathDraft"
+      },
+      "MathForm-Input": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Id",
+            "default": ""
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Name",
+            "default": ""
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Version",
+            "default": ""
+          },
+          "scenario": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Scenario",
+            "default": ""
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Source",
+            "default": ""
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "",
+              "EUR",
+              "MAD",
+              "USD"
+            ],
+            "title": "Currency",
+            "default": ""
+          },
+          "variables": {
+            "items": {
+              "$ref": "#/components/schemas/VariableForm"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Variables"
+          },
+          "imports": {
+            "items": {
+              "$ref": "#/components/schemas/ImportForm"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Imports"
+          },
+          "uses": {
+            "items": {
+              "$ref": "#/components/schemas/UseForm"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Uses"
+          },
+          "constraints": {
+            "items": {
+              "$ref": "#/components/schemas/RuleForm"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Constraints"
+          },
+          "objective": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ObjectiveForm"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "MathForm"
+      },
+      "MathForm-Output": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Id",
+            "default": ""
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Name",
+            "default": ""
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Version",
+            "default": ""
+          },
+          "scenario": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Scenario",
+            "default": ""
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Source",
+            "default": ""
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "",
+              "EUR",
+              "MAD",
+              "USD"
+            ],
+            "title": "Currency",
+            "default": ""
+          },
+          "variables": {
+            "items": {
+              "$ref": "#/components/schemas/VariableForm"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Variables"
+          },
+          "imports": {
+            "items": {
+              "$ref": "#/components/schemas/ImportForm"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Imports"
+          },
+          "uses": {
+            "items": {
+              "$ref": "#/components/schemas/UseForm"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Uses"
+          },
+          "constraints": {
+            "items": {
+              "$ref": "#/components/schemas/RuleForm"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Constraints"
+          },
+          "objective": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ObjectiveForm"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "MathForm"
       },
       "MembershipResponse": {
         "properties": {
@@ -7260,6 +9529,60 @@
           "terms"
         ],
         "title": "Objective"
+      },
+      "ObjectiveForm": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Id",
+            "default": ""
+          },
+          "owner_department": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Owner Department",
+            "default": ""
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Unit",
+            "default": ""
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Source",
+            "default": ""
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Version",
+            "default": ""
+          },
+          "sense": {
+            "type": "string",
+            "enum": [
+              "MAX",
+              "MIN"
+            ],
+            "title": "Sense",
+            "default": "MAX"
+          },
+          "terms": {
+            "items": {
+              "$ref": "#/components/schemas/TermForm"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Terms"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ObjectiveForm"
       },
       "OptimizationJobCreate": {
         "properties": {
@@ -7888,6 +10211,60 @@
         ],
         "title": "Page[ChangePolicyResponse]"
       },
+      "Page_DataResponse_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DataResponse"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[DataResponse]"
+      },
+      "Page_DataSummary_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DataSummary"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[DataSummary]"
+      },
       "Page_DepartmentResponse_": {
         "properties": {
           "items": {
@@ -8022,6 +10399,33 @@
           "offset"
         ],
         "title": "Page[ScenarioResponse]"
+      },
+      "Page_WorkspaceResponse_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceResponse"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[WorkspaceResponse]"
       },
       "Parameter-Input": {
         "properties": {
@@ -8430,6 +10834,21 @@
         ],
         "title": "RecordedChange"
       },
+      "ReferenceForm": {
+        "properties": {
+          "parameter": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Parameter"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "parameter"
+        ],
+        "title": "ReferenceForm"
+      },
       "RequestedChange": {
         "properties": {
           "unit": {
@@ -8568,6 +10987,76 @@
           "remaining_delta"
         ],
         "title": "ResourceDifference"
+      },
+      "ResourceForm": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Id",
+            "default": ""
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Name",
+            "default": ""
+          },
+          "owner": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Owner",
+            "default": ""
+          },
+          "shared": {
+            "items": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Shared"
+          },
+          "capacity": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Capacity",
+            "default": ""
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Unit",
+            "default": ""
+          },
+          "parameter": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Parameter",
+            "default": ""
+          },
+          "constraint": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Constraint",
+            "default": ""
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Version",
+            "default": ""
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Source",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ResourceForm"
       },
       "ResourceMeasure": {
         "properties": {
@@ -8855,6 +11344,74 @@
           "terms"
         ],
         "title": "ResourceUse"
+      },
+      "RuleForm": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Id",
+            "default": ""
+          },
+          "owner_department": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Owner Department",
+            "default": ""
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Unit",
+            "default": ""
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Source",
+            "default": ""
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Version",
+            "default": ""
+          },
+          "terms": {
+            "items": {
+              "$ref": "#/components/schemas/TermForm"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Terms"
+          },
+          "operator": {
+            "type": "string",
+            "enum": [
+              "<=",
+              ">=",
+              "=="
+            ],
+            "title": "Operator",
+            "default": "<="
+          },
+          "rhs": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "$ref": "#/components/schemas/ReferenceForm"
+              }
+            ],
+            "title": "Rhs",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "RuleForm"
       },
       "RunArtifactResponse": {
         "properties": {
@@ -9350,6 +11907,271 @@
         "type": "object",
         "title": "SolveSettings"
       },
+      "StructureBuffers": {
+        "properties": {
+          "department": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DepartmentForm"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resource": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResourceForm"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "variable": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VariableForm"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "relation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EdgeForm"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "StructureBuffers"
+      },
+      "StructureDraft-Input": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "STRUCTURE_FORM",
+            "title": "Kind",
+            "default": "STRUCTURE_FORM"
+          },
+          "schema_version": {
+            "type": "string",
+            "const": "UMB3.1",
+            "title": "Schema Version",
+            "default": "UMB3.1"
+          },
+          "step": {
+            "type": "integer",
+            "maximum": 6.0,
+            "minimum": 0.0,
+            "title": "Step",
+            "default": 1
+          },
+          "descriptions": {
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "propertyNames": {
+              "maxLength": 500
+            },
+            "type": "object",
+            "maxProperties": 1000,
+            "title": "Descriptions"
+          },
+          "resources": {
+            "items": {
+              "$ref": "#/components/schemas/ResourceForm"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Resources"
+          },
+          "variables": {
+            "items": {
+              "$ref": "#/components/schemas/VariableForm"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Variables"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/EdgeForm"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Edges"
+          },
+          "resource_edit": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMaximum": 1000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Edit"
+          },
+          "variable_edit": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMaximum": 1000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variable Edit"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Version",
+            "default": ""
+          },
+          "snapshot": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Snapshot",
+            "default": ""
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Source",
+            "default": ""
+          },
+          "buffers": {
+            "$ref": "#/components/schemas/StructureBuffers"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "StructureDraft"
+      },
+      "StructureDraft-Output": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "STRUCTURE_FORM",
+            "title": "Kind",
+            "default": "STRUCTURE_FORM"
+          },
+          "schema_version": {
+            "type": "string",
+            "const": "UMB3.1",
+            "title": "Schema Version",
+            "default": "UMB3.1"
+          },
+          "step": {
+            "type": "integer",
+            "maximum": 6.0,
+            "minimum": 0.0,
+            "title": "Step",
+            "default": 1
+          },
+          "descriptions": {
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "propertyNames": {
+              "maxLength": 500
+            },
+            "type": "object",
+            "maxProperties": 1000,
+            "title": "Descriptions"
+          },
+          "resources": {
+            "items": {
+              "$ref": "#/components/schemas/ResourceForm"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Resources"
+          },
+          "variables": {
+            "items": {
+              "$ref": "#/components/schemas/VariableForm"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Variables"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/EdgeForm"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Edges"
+          },
+          "resource_edit": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMaximum": 1000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Edit"
+          },
+          "variable_edit": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMaximum": 1000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variable Edit"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Version",
+            "default": ""
+          },
+          "snapshot": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Snapshot",
+            "default": ""
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Source",
+            "default": ""
+          },
+          "buffers": {
+            "$ref": "#/components/schemas/StructureBuffers"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "StructureDraft"
+      },
       "Term-Input": {
         "properties": {
           "variable": {
@@ -9429,6 +12251,31 @@
         ],
         "title": "Term"
       },
+      "TermForm": {
+        "properties": {
+          "variable": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Variable",
+            "default": ""
+          },
+          "coefficient": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Coefficient",
+            "default": ""
+          },
+          "coefficient_unit": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Coefficient Unit",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "TermForm"
+      },
       "TokenResponse": {
         "properties": {
           "access_token": {
@@ -9453,6 +12300,51 @@
           "expires_at"
         ],
         "title": "TokenResponse"
+      },
+      "UseForm": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Id",
+            "default": ""
+          },
+          "department": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Department",
+            "default": ""
+          },
+          "resource_id": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Resource Id",
+            "default": ""
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Source",
+            "default": ""
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Version",
+            "default": ""
+          },
+          "terms": {
+            "items": {
+              "$ref": "#/components/schemas/TermForm"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Terms"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "UseForm"
       },
       "UserResponse": {
         "properties": {
@@ -9708,6 +12600,59 @@
         ],
         "title": "Variable"
       },
+      "VariableForm": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Id",
+            "default": ""
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Name",
+            "default": ""
+          },
+          "department": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Department",
+            "default": ""
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "CONTINUOUS",
+              "INTEGER",
+              "BINARY"
+            ],
+            "title": "Type",
+            "default": "CONTINUOUS"
+          },
+          "lb": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Lb",
+            "default": ""
+          },
+          "ub": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Ub",
+            "default": ""
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Unit",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "VariableForm"
+      },
       "VariableImport": {
         "properties": {
           "unit": {
@@ -9862,6 +12807,154 @@
         "additionalProperties": false,
         "type": "object",
         "title": "VerificationSettings"
+      },
+      "WorkspaceResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "organization_id": {
+            "type": "string",
+            "title": "Organization Id"
+          },
+          "created_by": {
+            "type": "string",
+            "title": "Created By"
+          },
+          "created_at": {
+            "type": "integer",
+            "title": "Created At"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "content_hash": {
+            "type": "string",
+            "title": "Content Hash"
+          },
+          "parent_content_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Content Hash"
+          },
+          "document": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StructureDraft-Output"
+              },
+              {
+                "$ref": "#/components/schemas/MathDraft-Output"
+              }
+            ],
+            "title": "Document",
+            "discriminator": {
+              "propertyName": "kind",
+              "mapping": {
+                "MATH_FORM": "#/components/schemas/MathDraft-Output",
+                "STRUCTURE_FORM": "#/components/schemas/StructureDraft-Output"
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "organization_id",
+          "created_by",
+          "created_at",
+          "key",
+          "title",
+          "revision",
+          "content_hash",
+          "parent_content_hash",
+          "document"
+        ],
+        "title": "WorkspaceResponse"
+      },
+      "WorkspaceSave": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 100,
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "mutation_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{16,100}$",
+            "title": "Mutation Id"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "maximum": 256.0,
+            "minimum": 0.0,
+            "title": "Expected Revision"
+          },
+          "expected_content_hash": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Content Hash"
+          },
+          "document": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StructureDraft-Input"
+              },
+              {
+                "$ref": "#/components/schemas/MathDraft-Input"
+              }
+            ],
+            "title": "Document",
+            "discriminator": {
+              "propertyName": "kind",
+              "mapping": {
+                "MATH_FORM": "#/components/schemas/MathDraft-Input",
+                "STRUCTURE_FORM": "#/components/schemas/StructureDraft-Input"
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "mutation_id",
+          "expected_revision",
+          "expected_content_hash",
+          "document"
+        ],
+        "title": "WorkspaceSave"
       }
     },
     "securitySchemes": {

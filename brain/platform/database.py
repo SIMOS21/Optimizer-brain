@@ -3,10 +3,20 @@
 from dataclasses import dataclass, field
 import os
 
-from sqlalchemy import Engine, create_engine, event, text
+from sqlalchemy import (
+    Engine,
+    create_engine,
+    event,
+    text,
+    func,
+    cast,
+    LargeBinary,
+    SQLColumnExpression,
+)
+from sqlalchemy.sql.elements import ColumnElement
 from sqlalchemy.orm import Session, sessionmaker
 
-SCHEMA_REVISION = "0006_5b2"
+SCHEMA_REVISION = "0007_workspace"
 
 
 @dataclass(frozen=True)
@@ -67,3 +77,14 @@ def database_now(session: Session) -> int:
     if value is None:
         raise RuntimeError("Horloge de base indisponible")
     return int(value)
+
+
+def text_byte_length(session: Session, column: SQLColumnExpression[str]) -> ColumnElement[int]:
+    """Count stored UTF-8 bytes without interpreting JSON backslash escape sequences."""
+    if session.bind is None:
+        raise RuntimeError("La session doit être liée à une base")
+    if session.bind.dialect.name == "postgresql":
+        return func.octet_length(column)
+    if session.bind.dialect.name == "sqlite":
+        return func.length(cast(column, LargeBinary))
+    raise RuntimeError("Stockage non pris en charge")

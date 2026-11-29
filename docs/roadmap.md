@@ -27,6 +27,11 @@ UMB-2 : constructeur visuel mathématique sur branche de revue, compilation sans
 écriture, fragments réels et sauvegarde DRAFT avec publication/lancement séparés ;
 voir validation-umb-2.md et ADR 0018. La politique NVIDIA multi-tenant dynamique
 reste non implémentée.
+Le lot A du programme final ajoute UMB-3 sur une branche de revue :
+imports CSV, catalogue de données immuables et formulaires privés versionnés.
+Voir [les contrats et limites](data-workspace-umb3.md), l'ADR 0019 et
+[le suivi global](FINAL_PROJECT_REPORT.md). La validation de ce lot est en cours ;
+elle ne vaut pas livraison des autres phases restantes.
 UMB-1 utilise les règles et le Gateway 7A/7B existants sans les modifier.
 
 La phase 2 livre IR → matrices → résultat brut → vérification indépendante →

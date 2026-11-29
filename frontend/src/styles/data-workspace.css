@@ -1,0 +1,76 @@
+.data-workspace {
+  min-width: 0;
+}
+.data-workspace fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  display: grid;
+  gap: 1rem;
+}
+.data-workspace .checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin-block: 0.75rem;
+}
+.data-workspace .checkbox-label input {
+  width: auto;
+  flex: 0 0 auto;
+  margin-top: 0.35rem;
+}
+.data-catalog {
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 1rem;
+}
+.data-catalog > li {
+  border: 1px solid var(--border-muted);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  min-width: 0;
+}
+.data-hash,
+.data-catalog p {
+  overflow-wrap: anywhere;
+}
+.data-table-scroll {
+  max-height: 24rem;
+  overflow: auto;
+  margin: 1rem 0;
+}
+.data-table-scroll table {
+  min-width: 36rem;
+}
+.data-table-scroll td {
+  max-width: 24rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+.data-graph {
+  border-top: 1px solid var(--border-muted);
+  margin-top: 2rem;
+  padding-top: 1rem;
+}
+.private-drafts label {
+  display: grid;
+  gap: 0.35rem;
+}
+.private-drafts ul {
+  padding-inline-start: 1.2rem;
+}
+.private-drafts li {
+  margin-block: 0.65rem;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .private-drafts li button {
+    display: block;
+    margin-top: 0.5rem;
+  }
+  .data-workspace .actions > * {
+    max-width: 100%;
+  }
+}

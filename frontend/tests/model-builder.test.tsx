@@ -50,6 +50,16 @@ function view(client: ApiClient, org: Organization = organization) {
 }
 function setup(org: Organization = organization) {
   const client = new ApiClient();
+  vi.spyOn(client, "workspaces").mockResolvedValue({
+    items: [],
+    limit: 20,
+    offset: 0,
+  });
+  vi.spyOn(client, "dataForGraph").mockResolvedValue({
+    items: [],
+    limit: 0,
+    offset: 0,
+  });
   vi.spyOn(client, "artifacts").mockResolvedValue([graph]);
   vi.spyOn(client, "graph").mockResolvedValue(graph);
   const compile = vi.spyOn(client, "previewModel").mockResolvedValue(report),
@@ -220,6 +230,9 @@ it("compiles, explicitly saves and rereads a DRAFT; no publication or job is imp
   ).not.toBeInTheDocument();
   saveStep();
   await screen.findByText("Modèle enregistré et relu.");
+  expect(
+    screen.getByRole("button", { name: "Enregistrer mon brouillon privé" }),
+  ).toBeEnabled();
   expect(s.save).toHaveBeenCalledTimes(1);
   expect(s.submit).not.toHaveBeenCalled();
   expect(s.request).not.toHaveBeenCalled();

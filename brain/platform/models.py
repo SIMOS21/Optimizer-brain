@@ -365,3 +365,78 @@ class AuditEvent(Base):
     action: Mapped[str] = mapped_column(String(64))
     target_id: Mapped[str] = mapped_column(String(100))
     created_at: Mapped[int] = mapped_column(BigInteger, default=now)
+
+
+class DataSnapshot(Base):
+    __tablename__ = "data_snapshots"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    organization_id: Mapped[str] = mapped_column(String(36), index=True)
+    key: Mapped[str] = mapped_column(String(100))
+    version: Mapped[str] = mapped_column(String(500))
+    source_graph_id: Mapped[str] = mapped_column(String(36))
+    payload: Mapped[str] = mapped_column(Text)
+    content_hash: Mapped[str] = mapped_column(String(64))
+    created_by: Mapped[str] = mapped_column(String(36))
+    created_at: Mapped[int] = mapped_column(BigInteger, default=now)
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        UniqueConstraint("organization_id", "key", "version"),
+        ForeignKeyConstraint(["organization_id"], ["organizations.id"]),
+        ForeignKeyConstraint(
+            ["organization_id", "source_graph_id"],
+            ["graph_snapshots.organization_id", "graph_snapshots.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "created_by"],
+            ["memberships.organization_id", "memberships.user_id"],
+        ),
+    )
+
+
+class GraphDataSnapshot(Base):
+    __tablename__ = "graph_data_snapshots"
+    organization_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    graph_snapshot_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    data_snapshot_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["organization_id", "graph_snapshot_id"],
+            ["graph_snapshots.organization_id", "graph_snapshots.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "data_snapshot_id"],
+            ["data_snapshots.organization_id", "data_snapshots.id"],
+        ),
+    )
+
+
+class WorkspaceRevision(Base):
+    __tablename__ = "workspace_revisions"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    organization_id: Mapped[str] = mapped_column(String(36), index=True)
+    created_by: Mapped[str] = mapped_column(String(36))
+    key: Mapped[str] = mapped_column(String(100))
+    kind: Mapped[str] = mapped_column(String(32))
+    revision: Mapped[int] = mapped_column(BigInteger)
+    mutation_id: Mapped[str] = mapped_column(String(100))
+    request_hash: Mapped[str] = mapped_column(String(64))
+    parent_content_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    payload: Mapped[str] = mapped_column(Text)
+    content_hash: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[int] = mapped_column(BigInteger, default=now)
+    __table_args__ = (
+        UniqueConstraint("organization_id", "created_by", "key", "revision"),
+        UniqueConstraint("organization_id", "created_by", "mutation_id"),
+        CheckConstraint("revision BETWEEN 1 AND 256", name="workspace_revision_limit"),
+        CheckConstraint("kind IN ('STRUCTURE_FORM','MATH_FORM')", name="workspace_kind"),
+        CheckConstraint(
+            "(revision=1 AND parent_content_hash IS NULL) OR "
+            "(revision>1 AND parent_content_hash IS NOT NULL)",
+            name="workspace_parent",
+        ),
+        ForeignKeyConstraint(["organization_id"], ["organizations.id"]),
+        ForeignKeyConstraint(
+            ["organization_id", "created_by"],
+            ["memberships.organization_id", "memberships.user_id"],
+        ),
+    )

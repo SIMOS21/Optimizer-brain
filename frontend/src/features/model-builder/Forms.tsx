@@ -1,5 +1,5 @@
-import { useState } from "react";
-import type { GraphArtifact } from "../../api/types";
+import { useBufferedState, useBufferedField } from "../workspace/buffer-state";
+import type { GraphArtifact, Schemas } from "../../api/types";
 import type { VariableDraft } from "../project-builder/draft";
 import { TextField } from "../project-builder/BuilderForms";
 import { expression, visibleVariables } from "./draft";
@@ -50,7 +50,8 @@ export function VariableEditor({
   accept: (v: VariableDraft) => void;
   cancel: () => void;
 }) {
-  const [v, set] = useState<VariableDraft>(
+  const [v, set] = useBufferedState<VariableDraft>(
+    "variable",
     initial ?? {
       id: "",
       name: "",
@@ -156,9 +157,17 @@ export function ImportEditor({
   draft: MathDraft;
   accept: (i: ImportDraft) => void;
 }) {
-  const [department, setDepartment] = useState(""),
-    [kind, setKind] = useState<ImportDraft["kind"]>("VARIABLE"),
-    [id, setId] = useState("");
+  const [department, setDepartment] = useBufferedField(
+      "imported",
+      "department",
+      "",
+    ),
+    [kind, setKind] = useBufferedField<ImportDraft["kind"]>(
+      "imported",
+      "kind",
+      "VARIABLE",
+    ),
+    [id, setId] = useBufferedField("imported", "id", "");
   const variable = draft.variables.find((v) => v.id === id);
   const parameter = graph.document.shared_parameters[id];
   return (
@@ -336,43 +345,72 @@ type ExpressionProps = {
 );
 export function ExpressionEditor(props: ExpressionProps) {
   const { graph, draft, initial, kind } = props;
-  const [id, setId] = useState(initial?.id ?? ""),
-    [owner, setOwner] = useState(
-      initial
-        ? "department" in initial
-          ? initial.department
-          : initial.owner_department
-        : "",
-    );
-  const [unit, setUnit] = useState(
-    initial && "unit" in initial ? initial.unit : "",
-  );
-  const [source, setSource] = useState(initial?.source ?? draft.source),
-    [version, setVersion] = useState(initial?.version ?? draft.version);
-  const [terms, setTerms] = useState<TermDraft[]>(
-    initial?.terms ?? [{ variable: "", coefficient: "", coefficient_unit: "" }],
-  );
-  const [operator, setOperator] = useState<RuleDraft["operator"]>(
-    initial && "operator" in initial ? initial.operator : "<=",
-  );
-  const [rhsKind, setRhsKind] = useState(
-    initial && "rhs" in initial && typeof initial.rhs === "object"
-      ? "PARAMETER"
-      : "NUMBER",
-  );
-  const [rhs, setRhs] = useState(
-    initial && "rhs" in initial
-      ? typeof initial.rhs === "string"
-        ? initial.rhs
-        : initial.rhs.parameter
+  const buffer =
+    kind === "CONSTRAINT"
+      ? "constraint"
+      : kind === "RESOURCE"
+        ? "resource"
+        : "objective";
+  type ExpressionState = Omit<Schemas["ExpressionBuffer"], "terms"> & {
+    terms: TermDraft[];
+  };
+  const [state, setState] = useBufferedState<ExpressionState>(buffer, {
+    id: initial?.id ?? "",
+    owner: initial
+      ? "department" in initial
+        ? initial.department
+        : initial.owner_department
       : "",
-  );
-  const [resource, setResource] = useState(
-    initial && "resource_id" in initial ? initial.resource_id : "",
-  );
-  const [sense, setSense] = useState<ObjectiveDraft["sense"]>(
-    initial && "sense" in initial ? initial.sense : "MAX",
-  );
+    unit: initial && "unit" in initial ? initial.unit : "",
+    source: initial?.source ?? draft.source,
+    version: initial?.version ?? draft.version,
+    terms: initial?.terms ?? [
+      { variable: "", coefficient: "", coefficient_unit: "" },
+    ],
+    operator: initial && "operator" in initial ? initial.operator : "<=",
+    rhs_kind:
+      initial && "rhs" in initial && typeof initial.rhs === "object"
+        ? "PARAMETER"
+        : "NUMBER",
+    rhs:
+      initial && "rhs" in initial
+        ? typeof initial.rhs === "string"
+          ? initial.rhs
+          : initial.rhs.parameter
+        : "",
+    resource: initial && "resource_id" in initial ? initial.resource_id : "",
+    sense: initial && "sense" in initial ? initial.sense : "MAX",
+  });
+  const {
+    id,
+    owner,
+    unit,
+    source,
+    version,
+    terms,
+    operator,
+    rhs_kind: rhsKind,
+    rhs,
+    resource,
+    sense,
+  } = state;
+  const field =
+    <K extends keyof ExpressionState>(key: K) =>
+    (value: ExpressionState[K]) =>
+      setState((p) => ({ ...p, [key]: value }));
+  const setId = field("id"),
+    setOwner = field("owner"),
+    setUnit = field("unit"),
+    setSource = field("source"),
+    setVersion = field("version"),
+    setTerms = field("terms"),
+    setOperator = field("operator"),
+    setRhs = field("rhs"),
+    setResource = field("resource"),
+    setSense = field("sense");
+  function setRhsKind(value: string) {
+    if (value === "NUMBER" || value === "PARAMETER") field("rhs_kind")(value);
+  }
   const resources = graph.document.graph.resources.filter(
     (r) => r.owner_department === owner || r.shared_with.includes(owner),
   );

@@ -4,6 +4,161 @@
  */
 
 export interface paths {
+    "/api/v1/organizations/{organization_id}/data/csv-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Data Csv Preview */
+        post: operations["data_csv_preview_api_v1_organizations__organization_id__data_csv_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{organization_id}/data/import-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Data Import Preview */
+        post: operations["data_import_preview_api_v1_organizations__organization_id__data_import_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{organization_id}/data/snapshots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Data Snapshots */
+        get: operations["data_snapshots_api_v1_organizations__organization_id__data_snapshots_get"];
+        put?: never;
+        /** Data Snapshot Create */
+        post: operations["data_snapshot_create_api_v1_organizations__organization_id__data_snapshots_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{organization_id}/data/snapshots/{identity}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Data Snapshot Detail */
+        get: operations["data_snapshot_detail_api_v1_organizations__organization_id__data_snapshots__identity__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{organization_id}/data/graph-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Data Graph Preview */
+        post: operations["data_graph_preview_api_v1_organizations__organization_id__data_graph_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{organization_id}/data/graphs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Data Graph Create */
+        post: operations["data_graph_create_api_v1_organizations__organization_id__data_graphs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{organization_id}/graphs/{identity}/data-snapshots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Graph Data Snapshots */
+        get: operations["graph_data_snapshots_api_v1_organizations__organization_id__graphs__identity__data_snapshots_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{organization_id}/workspaces": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Workspace List */
+        get: operations["workspace_list_api_v1_organizations__organization_id__workspaces_get"];
+        put?: never;
+        /** Workspace Save */
+        post: operations["workspace_save_api_v1_organizations__organization_id__workspaces_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{organization_id}/workspaces/{identity}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Workspace Detail */
+        get: operations["workspace_detail_api_v1_organizations__organization_id__workspaces__identity__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/{organization_id}/constraint-assistant/preview": {
         parameters: {
             query?: never;
@@ -1512,6 +1667,325 @@ export interface components {
             /** Changes */
             changes: components["schemas"]["RecordedChange"][];
         };
+        /** CsvFile */
+        CsvFile: {
+            /**
+             * Separator
+             * @default ,
+             * @enum {string}
+             */
+            separator: "," | ";" | "\t";
+            /** Content Base64 */
+            content_base64: string;
+        };
+        /** CsvFilePreview */
+        CsvFilePreview: {
+            /** File Hash */
+            file_hash: string;
+            /** Headers */
+            headers: string[];
+            /** Sample */
+            sample: string[][];
+            /** Rows */
+            rows: number;
+        };
+        /** CsvImport */
+        CsvImport: {
+            /**
+             * Separator
+             * @default ,
+             * @enum {string}
+             */
+            separator: "," | ";" | "\t";
+            /** Content Base64 */
+            content_base64: string;
+            /**
+             * Schema Version
+             * @default UMB3.1
+             * @constant
+             */
+            schema_version: "UMB3.1";
+            /** Key */
+            key: string;
+            /** Version */
+            version: string;
+            /** Source */
+            source: string;
+            /** Source Graph Id */
+            source_graph_id: string;
+            /** Expected Graph Hash */
+            expected_graph_hash: string;
+            mapping: components["schemas"]["CsvMapping-Input"];
+        };
+        /** CsvIssue */
+        CsvIssue: {
+            /** Row */
+            row: number;
+            /** Source Line */
+            source_line: number;
+            /** Field */
+            field: string;
+            /** Code */
+            code: string;
+        };
+        /** CsvMapping */
+        "CsvMapping-Input": {
+            /** Unit */
+            unit: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "PARAMETER" | "VARIABLE" | "RESOURCE_CAPACITY";
+            /** Columns */
+            columns: {
+                [key: string]: string;
+            };
+            /** Minimum */
+            minimum?: (string | number) | null;
+            /** Maximum */
+            maximum?: (string | number) | null;
+        };
+        /** CsvMapping */
+        "CsvMapping-Output": {
+            /** Unit */
+            unit: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "PARAMETER" | "VARIABLE" | "RESOURCE_CAPACITY";
+            /** Columns */
+            columns: {
+                [key: string]: string;
+            };
+            /** Minimum */
+            minimum?: string | null;
+            /** Maximum */
+            maximum?: string | null;
+        };
+        /** CsvPreview */
+        CsvPreview: {
+            /**
+             * Schema Version
+             * @default UMB3.1
+             * @constant
+             */
+            schema_version: "UMB3.1";
+            /** File Hash */
+            file_hash: string;
+            /** Headers */
+            headers: string[];
+            /** Sample */
+            sample: string[][];
+            /** Entries */
+            entries: (components["schemas"]["ImportedParameter"] | components["schemas"]["ImportedVariable"])[];
+            /** Errors */
+            errors: components["schemas"]["CsvIssue"][];
+            quality: components["schemas"]["CsvQuality"];
+            /** Valid */
+            valid: boolean;
+        };
+        /** CsvQuality */
+        CsvQuality: {
+            /** Rows */
+            rows: number;
+            /** Valid Rows */
+            valid_rows: number;
+            /** Invalid Rows */
+            invalid_rows: number;
+            /** Error Count */
+            error_count: number;
+            /** Errors Truncated */
+            errors_truncated: boolean;
+        };
+        /** DataDocument */
+        DataDocument: {
+            /**
+             * Schema Version
+             * @default UMB3.1
+             * @constant
+             */
+            schema_version: "UMB3.1";
+            /**
+             * Classification
+             * @default PRIVATE
+             * @constant
+             */
+            classification: "PRIVATE";
+            /** Organization Id */
+            organization_id: string;
+            /** Author Id */
+            author_id: string;
+            /** Key */
+            key: string;
+            /** Version */
+            version: string;
+            /** Source */
+            source: string;
+            /** Source Graph Id */
+            source_graph_id: string;
+            /** Source Graph Hash */
+            source_graph_hash: string;
+            /** File Hash */
+            file_hash: string;
+            /** Separator */
+            separator: string;
+            mapping: components["schemas"]["CsvMapping-Output"];
+            /** Headers */
+            headers: string[];
+            quality: components["schemas"]["CsvQuality"];
+            /** Entries */
+            entries: (components["schemas"]["ImportedParameter"] | components["schemas"]["ImportedVariable"])[];
+        };
+        /** DataGraphCommit */
+        DataGraphCommit: {
+            /**
+             * Confirm Provenance
+             * @constant
+             */
+            confirm_provenance: true;
+            request: components["schemas"]["DataGraphInput"];
+            /** Expected Preview Hash */
+            expected_preview_hash: string;
+        };
+        /** DataGraphInput */
+        DataGraphInput: {
+            /** Source Graph Id */
+            source_graph_id: string;
+            /** Expected Graph Hash */
+            expected_graph_hash: string;
+            /** Data Snapshot Ids */
+            data_snapshot_ids: string[];
+            /** Graph Version */
+            graph_version: string;
+            /** Data Snapshot Label */
+            data_snapshot_label: string;
+            /** Source */
+            source: string;
+        };
+        /** DataGraphPreview */
+        DataGraphPreview: {
+            /** Organization Id */
+            organization_id: string;
+            /** Preview Hash */
+            preview_hash: string;
+            document: components["schemas"]["GraphCreate-Output"];
+            /** Data Snapshot Ids */
+            data_snapshot_ids: string[];
+            /** Variables */
+            variables: components["schemas"]["ImportedVariable"][];
+            /**
+             * Scope
+             * @default DATA_PREPARATION_NOT_SOLVED
+             * @constant
+             */
+            scope: "DATA_PREPARATION_NOT_SOLVED";
+        };
+        /** DataImportCommit */
+        DataImportCommit: {
+            /**
+             * Confirm Provenance
+             * @constant
+             */
+            confirm_provenance: true;
+            request: components["schemas"]["CsvImport"];
+            /** Expected Preview Hash */
+            expected_preview_hash: string;
+        };
+        /** DataImportPreview */
+        DataImportPreview: {
+            /** Organization Id */
+            organization_id: string;
+            /** Source Graph Id */
+            source_graph_id: string;
+            /** Source Graph Hash */
+            source_graph_hash: string;
+            /** Preview Hash */
+            preview_hash: string;
+            report: components["schemas"]["CsvPreview"];
+        };
+        /** DataMetadata */
+        DataMetadata: {
+            /**
+             * Schema Version
+             * @default UMB3.1
+             * @constant
+             */
+            schema_version: "UMB3.1";
+            /**
+             * Classification
+             * @default PRIVATE
+             * @constant
+             */
+            classification: "PRIVATE";
+            /** Organization Id */
+            organization_id: string;
+            /** Author Id */
+            author_id: string;
+            /** Key */
+            key: string;
+            /** Version */
+            version: string;
+            /** Source */
+            source: string;
+            /** Source Graph Id */
+            source_graph_id: string;
+            /** Source Graph Hash */
+            source_graph_hash: string;
+            /** File Hash */
+            file_hash: string;
+            /** Separator */
+            separator: string;
+            mapping: components["schemas"]["CsvMapping-Output"];
+            /** Headers */
+            headers: string[];
+            quality: components["schemas"]["CsvQuality"];
+        };
+        /** DataResponse */
+        DataResponse: {
+            /** Id */
+            id: string;
+            /** Organization Id */
+            organization_id: string;
+            /** Key */
+            key: string;
+            /** Version */
+            version: string;
+            /** Created By */
+            created_by: string;
+            /** Created At */
+            created_at: number;
+            /** Content Hash */
+            content_hash: string;
+            document: components["schemas"]["DataDocument"];
+            /** Graph Consumers */
+            graph_consumers: string[];
+            /** Model Consumers */
+            model_consumers: string[];
+        };
+        /** DataSummary */
+        DataSummary: {
+            /** Id */
+            id: string;
+            /** Organization Id */
+            organization_id: string;
+            /** Key */
+            key: string;
+            /** Version */
+            version: string;
+            /** Created By */
+            created_by: string;
+            /** Created At */
+            created_at: number;
+            /** Content Hash */
+            content_hash: string;
+            document: components["schemas"]["DataMetadata"];
+            /** Graph Consumers */
+            graph_consumers: string[];
+            /** Model Consumers */
+            model_consumers: string[];
+        };
         /** DecisionDifference */
         DecisionDifference: {
             /** Id */
@@ -1546,6 +2020,24 @@ export interface components {
             name: string;
             /** Owner User Id */
             owner_user_id?: string | null;
+        };
+        /** DepartmentForm */
+        DepartmentForm: {
+            /**
+             * Key
+             * @default
+             */
+            key: string;
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /**
+             * Owner
+             * @default
+             */
+            owner: string;
         };
         /** DepartmentFragment */
         "DepartmentFragment-Input": {
@@ -1745,6 +2237,40 @@ export interface components {
             model_content_hash: string;
             report: components["schemas"]["DiagnosticsReport"];
         };
+        /** EdgeForm */
+        EdgeForm: {
+            /**
+             * Id
+             * @default
+             */
+            id: string;
+            /**
+             * Source Id
+             * @default
+             */
+            source_id: string;
+            /**
+             * Target Id
+             * @default
+             */
+            target_id: string;
+            /**
+             * Type
+             * @default DEPENDS_ON
+             * @enum {string}
+             */
+            type: "DEPENDS_ON" | "USES_RESOURCE";
+        };
+        /** EditingForm */
+        EditingForm: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "variable" | "rule" | "use" | "objective";
+            /** Id */
+            id: string;
+        };
         /** ExpectedPolicy */
         ExpectedPolicy: {
             /** Expected Policy Content Hash */
@@ -1862,6 +2388,64 @@ export interface components {
              * @enum {string}
              */
             intent: "DECISIONS" | "RESOURCES" | "COMPARISON";
+        };
+        /** ExpressionBuffer */
+        ExpressionBuffer: {
+            /**
+             * Id
+             * @default
+             */
+            id: string;
+            /**
+             * Owner
+             * @default
+             */
+            owner: string;
+            /**
+             * Unit
+             * @default
+             */
+            unit: string;
+            /**
+             * Source
+             * @default
+             */
+            source: string;
+            /**
+             * Version
+             * @default
+             */
+            version: string;
+            /** Terms */
+            terms?: components["schemas"]["TermForm"][];
+            /**
+             * Operator
+             * @default <=
+             * @enum {string}
+             */
+            operator: "<=" | ">=" | "==";
+            /**
+             * Rhs Kind
+             * @default NUMBER
+             * @enum {string}
+             */
+            rhs_kind: "NUMBER" | "PARAMETER";
+            /**
+             * Rhs
+             * @default
+             */
+            rhs: string;
+            /**
+             * Resource
+             * @default
+             */
+            resource: string;
+            /**
+             * Sense
+             * @default MAX
+             * @enum {string}
+             */
+            sense: "MAX" | "MIN";
         };
         /** Finding */
         Finding: {
@@ -2120,6 +2704,63 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** ImportForm */
+        ImportForm: {
+            /**
+             * Department
+             * @default
+             */
+            department: string;
+            /**
+             * Kind
+             * @default VARIABLE
+             * @enum {string}
+             */
+            kind: "VARIABLE" | "PARAMETER";
+            /**
+             * Id
+             * @default
+             */
+            id: string;
+            /** Owner */
+            owner?: string | null;
+            /**
+             * Unit
+             * @default
+             */
+            unit: string;
+            /**
+             * Version
+             * @default
+             */
+            version: string;
+        };
+        /** ImportedParameter */
+        ImportedParameter: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "PARAMETER" | "RESOURCE_CAPACITY";
+            /** Id */
+            id: string;
+            /** Resource Id */
+            resource_id?: string | null;
+            /** Owner Department */
+            owner_department?: string | null;
+            parameter: components["schemas"]["Parameter-Output"];
+        };
+        /** ImportedVariable */
+        ImportedVariable: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "VARIABLE";
+            /** Name */
+            name: string;
+            variable: components["schemas"]["Variable-Output"];
+        };
         JsonValue: unknown;
         /** LiteralEvidence */
         LiteralEvidence: {
@@ -2143,6 +2784,160 @@ export interface components {
              * Format: password
              */
             password: string;
+        };
+        /** MathBuffers */
+        "MathBuffers-Input": {
+            variable?: components["schemas"]["VariableForm"] | null;
+            imported?: components["schemas"]["ImportForm"] | null;
+            resource?: components["schemas"]["ExpressionBuffer"] | null;
+            constraint?: components["schemas"]["ExpressionBuffer"] | null;
+            objective?: components["schemas"]["ExpressionBuffer"] | null;
+        };
+        /** MathBuffers */
+        "MathBuffers-Output": {
+            variable?: components["schemas"]["VariableForm"] | null;
+            imported?: components["schemas"]["ImportForm"] | null;
+            resource?: components["schemas"]["ExpressionBuffer"] | null;
+            constraint?: components["schemas"]["ExpressionBuffer"] | null;
+            objective?: components["schemas"]["ExpressionBuffer"] | null;
+        };
+        /** MathDraft */
+        "MathDraft-Input": {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "MATH_FORM";
+            /**
+             * Schema Version
+             * @default UMB3.1
+             * @constant
+             */
+            schema_version: "UMB3.1";
+            /** Graph Snapshot Id */
+            graph_snapshot_id: string;
+            /** Graph Content Hash */
+            graph_content_hash: string;
+            /**
+             * Step
+             * @default 0
+             */
+            step: number;
+            draft?: components["schemas"]["MathForm-Input"];
+            editing?: components["schemas"]["EditingForm"] | null;
+            buffers?: components["schemas"]["MathBuffers-Input"];
+        };
+        /** MathDraft */
+        "MathDraft-Output": {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "MATH_FORM";
+            /**
+             * Schema Version
+             * @default UMB3.1
+             * @constant
+             */
+            schema_version: "UMB3.1";
+            /** Graph Snapshot Id */
+            graph_snapshot_id: string;
+            /** Graph Content Hash */
+            graph_content_hash: string;
+            /**
+             * Step
+             * @default 0
+             */
+            step: number;
+            draft?: components["schemas"]["MathForm-Output"];
+            editing?: components["schemas"]["EditingForm"] | null;
+            buffers?: components["schemas"]["MathBuffers-Output"];
+        };
+        /** MathForm */
+        "MathForm-Input": {
+            /**
+             * Id
+             * @default
+             */
+            id: string;
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /**
+             * Version
+             * @default
+             */
+            version: string;
+            /**
+             * Scenario
+             * @default
+             */
+            scenario: string;
+            /**
+             * Source
+             * @default
+             */
+            source: string;
+            /**
+             * Currency
+             * @default
+             * @enum {string}
+             */
+            currency: "" | "EUR" | "MAD" | "USD";
+            /** Variables */
+            variables?: components["schemas"]["VariableForm"][];
+            /** Imports */
+            imports?: components["schemas"]["ImportForm"][];
+            /** Uses */
+            uses?: components["schemas"]["UseForm"][];
+            /** Constraints */
+            constraints?: components["schemas"]["RuleForm"][];
+            objective?: components["schemas"]["ObjectiveForm"] | null;
+        };
+        /** MathForm */
+        "MathForm-Output": {
+            /**
+             * Id
+             * @default
+             */
+            id: string;
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /**
+             * Version
+             * @default
+             */
+            version: string;
+            /**
+             * Scenario
+             * @default
+             */
+            scenario: string;
+            /**
+             * Source
+             * @default
+             */
+            source: string;
+            /**
+             * Currency
+             * @default
+             * @enum {string}
+             */
+            currency: "" | "EUR" | "MAD" | "USD";
+            /** Variables */
+            variables?: components["schemas"]["VariableForm"][];
+            /** Imports */
+            imports?: components["schemas"]["ImportForm"][];
+            /** Uses */
+            uses?: components["schemas"]["UseForm"][];
+            /** Constraints */
+            constraints?: components["schemas"]["RuleForm"][];
+            objective?: components["schemas"]["ObjectiveForm"] | null;
         };
         /** MembershipResponse */
         MembershipResponse: {
@@ -2320,6 +3115,42 @@ export interface components {
             priority: number;
             /** Terms */
             terms: components["schemas"]["Term-Output"][];
+        };
+        /** ObjectiveForm */
+        ObjectiveForm: {
+            /**
+             * Id
+             * @default
+             */
+            id: string;
+            /**
+             * Owner Department
+             * @default
+             */
+            owner_department: string;
+            /**
+             * Unit
+             * @default
+             */
+            unit: string;
+            /**
+             * Source
+             * @default
+             */
+            source: string;
+            /**
+             * Version
+             * @default
+             */
+            version: string;
+            /**
+             * Sense
+             * @default MAX
+             * @enum {string}
+             */
+            sense: "MAX" | "MIN";
+            /** Terms */
+            terms?: components["schemas"]["TermForm"][];
         };
         /** OptimizationJobCreate */
         OptimizationJobCreate: {
@@ -2513,6 +3344,24 @@ export interface components {
             /** Offset */
             offset: number;
         };
+        /** Page[DataResponse] */
+        Page_DataResponse_: {
+            /** Items */
+            items: components["schemas"]["DataResponse"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+        };
+        /** Page[DataSummary] */
+        Page_DataSummary_: {
+            /** Items */
+            items: components["schemas"]["DataSummary"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+        };
         /** Page[DepartmentResponse] */
         Page_DepartmentResponse_: {
             /** Items */
@@ -2553,6 +3402,15 @@ export interface components {
         Page_ScenarioResponse_: {
             /** Items */
             items: components["schemas"]["ScenarioResponse"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+        };
+        /** Page[WorkspaceResponse] */
+        Page_WorkspaceResponse_: {
+            /** Items */
+            items: components["schemas"]["WorkspaceResponse"][];
             /** Limit */
             limit: number;
             /** Offset */
@@ -2707,6 +3565,11 @@ export interface components {
             /** Changed By */
             changed_by: string;
         };
+        /** ReferenceForm */
+        ReferenceForm: {
+            /** Parameter */
+            parameter: string;
+        };
         /** RequestedChange */
         RequestedChange: {
             /** Unit */
@@ -2743,6 +3606,56 @@ export interface components {
             consumption_delta: string | null;
             /** Remaining Delta */
             remaining_delta: string | null;
+        };
+        /** ResourceForm */
+        ResourceForm: {
+            /**
+             * Id
+             * @default
+             */
+            id: string;
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /**
+             * Owner
+             * @default
+             */
+            owner: string;
+            /** Shared */
+            shared?: string[];
+            /**
+             * Capacity
+             * @default
+             */
+            capacity: string;
+            /**
+             * Unit
+             * @default
+             */
+            unit: string;
+            /**
+             * Parameter
+             * @default
+             */
+            parameter: string;
+            /**
+             * Constraint
+             * @default
+             */
+            constraint: string;
+            /**
+             * Version
+             * @default
+             */
+            version: string;
+            /**
+             * Source
+             * @default
+             */
+            source: string;
         };
         /** ResourceMeasure */
         ResourceMeasure: {
@@ -2826,6 +3739,47 @@ export interface components {
             resource_id: string;
             /** Terms */
             terms: components["schemas"]["Term-Output"][];
+        };
+        /** RuleForm */
+        RuleForm: {
+            /**
+             * Id
+             * @default
+             */
+            id: string;
+            /**
+             * Owner Department
+             * @default
+             */
+            owner_department: string;
+            /**
+             * Unit
+             * @default
+             */
+            unit: string;
+            /**
+             * Source
+             * @default
+             */
+            source: string;
+            /**
+             * Version
+             * @default
+             */
+            version: string;
+            /** Terms */
+            terms?: components["schemas"]["TermForm"][];
+            /**
+             * Operator
+             * @default <=
+             * @enum {string}
+             */
+            operator: "<=" | ">=" | "==";
+            /**
+             * Rhs
+             * @default
+             */
+            rhs: string | components["schemas"]["ReferenceForm"];
         };
         /** RunArtifactResponse */
         RunArtifactResponse: {
@@ -3006,6 +3960,111 @@ export interface components {
             node_limit?: number | null;
             verification?: components["schemas"]["VerificationSettings-Output"];
         };
+        /** StructureBuffers */
+        StructureBuffers: {
+            department?: components["schemas"]["DepartmentForm"] | null;
+            resource?: components["schemas"]["ResourceForm"] | null;
+            variable?: components["schemas"]["VariableForm"] | null;
+            relation?: components["schemas"]["EdgeForm"] | null;
+        };
+        /** StructureDraft */
+        "StructureDraft-Input": {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "STRUCTURE_FORM";
+            /**
+             * Schema Version
+             * @default UMB3.1
+             * @constant
+             */
+            schema_version: "UMB3.1";
+            /**
+             * Step
+             * @default 1
+             */
+            step: number;
+            /** Descriptions */
+            descriptions?: {
+                [key: string]: string;
+            };
+            /** Resources */
+            resources?: components["schemas"]["ResourceForm"][];
+            /** Variables */
+            variables?: components["schemas"]["VariableForm"][];
+            /** Edges */
+            edges?: components["schemas"]["EdgeForm"][];
+            /** Resource Edit */
+            resource_edit?: number | null;
+            /** Variable Edit */
+            variable_edit?: number | null;
+            /**
+             * Version
+             * @default
+             */
+            version: string;
+            /**
+             * Snapshot
+             * @default
+             */
+            snapshot: string;
+            /**
+             * Source
+             * @default
+             */
+            source: string;
+            buffers?: components["schemas"]["StructureBuffers"];
+        };
+        /** StructureDraft */
+        "StructureDraft-Output": {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "STRUCTURE_FORM";
+            /**
+             * Schema Version
+             * @default UMB3.1
+             * @constant
+             */
+            schema_version: "UMB3.1";
+            /**
+             * Step
+             * @default 1
+             */
+            step: number;
+            /** Descriptions */
+            descriptions?: {
+                [key: string]: string;
+            };
+            /** Resources */
+            resources?: components["schemas"]["ResourceForm"][];
+            /** Variables */
+            variables?: components["schemas"]["VariableForm"][];
+            /** Edges */
+            edges?: components["schemas"]["EdgeForm"][];
+            /** Resource Edit */
+            resource_edit?: number | null;
+            /** Variable Edit */
+            variable_edit?: number | null;
+            /**
+             * Version
+             * @default
+             */
+            version: string;
+            /**
+             * Snapshot
+             * @default
+             */
+            snapshot: string;
+            /**
+             * Source
+             * @default
+             */
+            source: string;
+            buffers?: components["schemas"]["StructureBuffers"];
+        };
         /** Term */
         "Term-Input": {
             /** Variable */
@@ -3024,6 +4083,24 @@ export interface components {
             /** Coefficient Unit */
             coefficient_unit: string;
         };
+        /** TermForm */
+        TermForm: {
+            /**
+             * Variable
+             * @default
+             */
+            variable: string;
+            /**
+             * Coefficient
+             * @default
+             */
+            coefficient: string;
+            /**
+             * Coefficient Unit
+             * @default
+             */
+            coefficient_unit: string;
+        };
         /** TokenResponse */
         TokenResponse: {
             /** Access Token */
@@ -3035,6 +4112,36 @@ export interface components {
             token_type: "bearer";
             /** Expires At */
             expires_at: number;
+        };
+        /** UseForm */
+        UseForm: {
+            /**
+             * Id
+             * @default
+             */
+            id: string;
+            /**
+             * Department
+             * @default
+             */
+            department: string;
+            /**
+             * Resource Id
+             * @default
+             */
+            resource_id: string;
+            /**
+             * Source
+             * @default
+             */
+            source: string;
+            /**
+             * Version
+             * @default
+             */
+            version: string;
+            /** Terms */
+            terms?: components["schemas"]["TermForm"][];
         };
         /** UserResponse */
         UserResponse: {
@@ -3101,6 +4208,45 @@ export interface components {
             indices?: {
                 [key: string]: string;
             };
+        };
+        /** VariableForm */
+        VariableForm: {
+            /**
+             * Id
+             * @default
+             */
+            id: string;
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /**
+             * Department
+             * @default
+             */
+            department: string;
+            /**
+             * Type
+             * @default CONTINUOUS
+             * @enum {string}
+             */
+            type: "CONTINUOUS" | "INTEGER" | "BINARY";
+            /**
+             * Lb
+             * @default
+             */
+            lb: string;
+            /**
+             * Ub
+             * @default
+             */
+            ub: string;
+            /**
+             * Unit
+             * @default
+             */
+            unit: string;
         };
         /** VariableImport */
         VariableImport: {
@@ -3174,6 +4320,44 @@ export interface components {
              */
             objective_relative_tolerance: string;
         };
+        /** WorkspaceResponse */
+        WorkspaceResponse: {
+            /** Id */
+            id: string;
+            /** Organization Id */
+            organization_id: string;
+            /** Created By */
+            created_by: string;
+            /** Created At */
+            created_at: number;
+            /** Key */
+            key: string;
+            /** Title */
+            title: string;
+            /** Revision */
+            revision: number;
+            /** Content Hash */
+            content_hash: string;
+            /** Parent Content Hash */
+            parent_content_hash: string | null;
+            /** Document */
+            document: components["schemas"]["StructureDraft-Output"] | components["schemas"]["MathDraft-Output"];
+        };
+        /** WorkspaceSave */
+        WorkspaceSave: {
+            /** Key */
+            key: string;
+            /** Title */
+            title: string;
+            /** Mutation Id */
+            mutation_id: string;
+            /** Expected Revision */
+            expected_revision: number;
+            /** Expected Content Hash */
+            expected_content_hash: string | null;
+            /** Document */
+            document: components["schemas"]["StructureDraft-Input"] | components["schemas"]["MathDraft-Input"];
+        };
     };
     responses: never;
     parameters: never;
@@ -3183,6 +4367,380 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    data_csv_preview_api_v1_organizations__organization_id__data_csv_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CsvFile"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CsvFilePreview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    data_import_preview_api_v1_organizations__organization_id__data_import_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CsvImport"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataImportPreview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    data_snapshots_api_v1_organizations__organization_id__data_snapshots_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_DataSummary_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    data_snapshot_create_api_v1_organizations__organization_id__data_snapshots_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataImportCommit"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    data_snapshot_detail_api_v1_organizations__organization_id__data_snapshots__identity__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+                identity: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    data_graph_preview_api_v1_organizations__organization_id__data_graph_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataGraphInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataGraphPreview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    data_graph_create_api_v1_organizations__organization_id__data_graphs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataGraphCommit"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GraphArtifactResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    graph_data_snapshots_api_v1_organizations__organization_id__graphs__identity__data_snapshots_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+                identity: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_DataResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    workspace_list_api_v1_organizations__organization_id__workspaces_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_WorkspaceResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    workspace_save_api_v1_organizations__organization_id__workspaces_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkspaceSave"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    workspace_detail_api_v1_organizations__organization_id__workspaces__identity__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+                identity: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     formulation_preview_api_v1_organizations__organization_id__constraint_assistant_preview_post: {
         parameters: {
             query?: never;

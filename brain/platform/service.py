@@ -291,6 +291,9 @@ def get_model(session: Session, organization_id: str, identity: str) -> ModelVer
         raise ServiceError(404, "Version de modèle introuvable")
     if checksum(record.payload) != record.content_hash:
         raise ServiceError(409, "Intégrité du modèle invalide")
+    from .data_workspace import validate_stored_model_data
+
+    validate_stored_model_data(session, organization_id, record)
     return record
 
 
@@ -322,6 +325,9 @@ def prepare_model(
         from .scenario_changes import protect_graph_reuse
 
         protect_graph_reuse(session, user, organization_id, graph.id, payload)
+    from .data_workspace import validate_model_data
+
+    validate_model_data(session, organization_id, graph.id, composition.source)
     return scope, graph, composition
 
 

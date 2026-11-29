@@ -324,3 +324,10 @@ utilisé pour ces tests. Le lancement de démonstration existant reste décrit d
 [le guide Studio](docs/studio-phase-4b.md).
 
 **Règle de conception :** benchmarker et prouver l'apport de chaque couche algorithmique avant de l'ajouter. Un algorithme complexe n'est utile que s'il améliore la qualité, la vitesse de résolution, la robustesse ou l'explicabilité.
+
+Le lot UMB-3 ajoute un [espace de données et de brouillons privés](docs/data-workspace-umb3.md) :
+CSV bornés et typés, snapshots immuables, préparation explicite d'un graphe DRAFT,
+reprise des formulaires après reconnexion avec contrôle de concurrence. Migration
+additive `0007_workspace` requise pour l'API et le worker. Les nouvelles capacités
+du programme restent suivies dans [le rapport global](docs/FINAL_PROJECT_REPORT.md),
+sans déclaration de finalisation avant leurs validations effectives.
