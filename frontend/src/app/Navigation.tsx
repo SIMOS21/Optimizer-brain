@@ -6,6 +6,8 @@ const destinations = [
   { path: "/graphs", label: "Mon organisation", icon: "nodes" },
   { path: "/execution", label: "Optimisation", icon: "play" },
   { path: "/scenarios", label: "Scénarios", icon: "branch" },
+  { path: "/sensitivity", label: "Sensitivity Lab", icon: "list" },
+  { path: "/templates", label: "Templates", icon: "nodes" },
   { path: "/history", label: "Décisions & historique", icon: "list" },
 ] as const;
 function Icon({ kind }: { kind: string }) {
@@ -85,6 +87,12 @@ export function Navigation({
         <NavLink to={base + "/assistant"} onClick={onNavigate}>
           <Icon kind="list" />
           <span>Assistant de formulation</span>
+        </NavLink>
+      )}
+      {organizationId && (
+        <NavLink to={base + "/nvidia"} onClick={onNavigate}>
+          <Icon kind="list" />
+          <span>Administration NVIDIA</span>
         </NavLink>
       )}
       {organizationId ? (

@@ -113,7 +113,7 @@ class ModelDSL(StrictModel):
     parameters: Annotated[dict[Identifier, Parameter], Field(max_length=10000)]
     variables: Annotated[list[Variable], Field(min_length=1, max_length=10000)]
     constraints: Annotated[list[Constraint], Field(max_length=10000)]
-    objectives: Annotated[list[Objective], Field(min_length=1, max_length=1)]
+    objectives: Annotated[list[Objective], Field(min_length=1, max_length=10)]
 
     @model_validator(mode="after")
     def unique_ids(self) -> Self:

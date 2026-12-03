@@ -30,7 +30,11 @@ STATUS_TEXT = {
 
 
 def build_context(
-    report: ComparisonReport, selection: ExplanationSelection, settings: NvidiaSettings
+    report: ComparisonReport,
+    selection: ExplanationSelection,
+    settings: NvidiaSettings,
+    *,
+    authorized: bool = True,
 ) -> ExplanationPreview:
     facts: list[GroundedFact] = []
     references: list[ArtifactReference] = []
@@ -159,13 +163,11 @@ def build_context(
             "facts": [{"id": f.id, "kind": f.kind, "values": f.values} for f in facts],
         }
     )
-    hashes = {ref.model_content_hash for ref in references}
     availability: Literal["READY", "DISABLED", "NOT_AUTHORIZED", "MISSING_API_KEY"] = (
         "DISABLED"
         if not settings.enabled
         else "NOT_AUTHORIZED"
-        if report.organization_id not in settings.organizations
-        or not hashes <= settings.public_model_hashes
+        if not authorized
         else "MISSING_API_KEY"
         if not settings.api_key
         else "READY"

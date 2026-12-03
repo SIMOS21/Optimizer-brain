@@ -5,6 +5,49 @@
     "version": "0.4c.0"
   },
   "paths": {
+    "/api/v1/models/epsilon-constraint": {
+      "post": {
+        "summary": "Epsilon Constraint",
+        "operationId": "epsilon_constraint_api_v1_models_epsilon_constraint_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EpsilonExploreRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EpsilonExploreResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/organizations/{organization_id}/data/csv-preview": {
       "post": {
         "summary": "Data Csv Preview",
@@ -726,6 +769,221 @@
         }
       }
     },
+    "/api/v1/organizations/{organization_id}/constraint-assistant/proposals/approve": {
+      "post": {
+        "summary": "Formulation Owner Approve",
+        "operationId": "formulation_owner_approve_api_v1_organizations__organization_id__constraint_assistant_proposals_approve_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Organization Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftApprovalRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftApprovalResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/{organization_id}/constraint-assistant/proposals/create-draft": {
+      "post": {
+        "summary": "Formulation Create Draft",
+        "operationId": "formulation_create_draft_api_v1_organizations__organization_id__constraint_assistant_proposals_create_draft_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Organization Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftApprovalRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftCreationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/{organization_id}/templates": {
+      "get": {
+        "summary": "Template Catalog",
+        "operationId": "template_catalog_api_v1_organizations__organization_id__templates_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Organization Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateCatalogResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/{organization_id}/templates/{template_id}/duplicate": {
+      "post": {
+        "summary": "Template Duplicate",
+        "operationId": "template_duplicate_api_v1_organizations__organization_id__templates__template_id__duplicate_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Organization Id"
+            }
+          },
+          {
+            "name": "template_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Template Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateDuplicateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateDuplicateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/organizations/{organization_id}/assistant/preview": {
       "post": {
         "summary": "Explanation Preview",
@@ -1037,6 +1295,274 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OrganizationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/{organization_id}/nvidia/policy": {
+      "get": {
+        "summary": "Nvidia Policy Get",
+        "operationId": "nvidia_policy_get_api_v1_organizations__organization_id__nvidia_policy_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Organization Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NvidiaPolicyResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Nvidia Policy Put",
+        "operationId": "nvidia_policy_put_api_v1_organizations__organization_id__nvidia_policy_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Organization Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NvidiaPolicyUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NvidiaPolicyResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/{organization_id}/nvidia/exports": {
+      "get": {
+        "summary": "Nvidia Exports",
+        "operationId": "nvidia_exports_api_v1_organizations__organization_id__nvidia_exports_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Organization Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_NvidiaArtifactExportResponse_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Nvidia Export Grant",
+        "operationId": "nvidia_export_grant_api_v1_organizations__organization_id__nvidia_exports_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Organization Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NvidiaArtifactExportGrant"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NvidiaArtifactExportResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/{organization_id}/nvidia/exports/{identity}/revoke": {
+      "post": {
+        "summary": "Nvidia Export Revoke",
+        "operationId": "nvidia_export_revoke_api_v1_organizations__organization_id__nvidia_exports__identity__revoke_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Organization Id"
+            }
+          },
+          {
+            "name": "identity",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Identity"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NvidiaArtifactExportResponse"
                 }
               }
             }
@@ -2386,6 +2912,241 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ComparisonReport"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/{organization_id}/sensitivity-studies": {
+      "post": {
+        "summary": "Sensitivity Study Create",
+        "operationId": "sensitivity_study_create_api_v1_organizations__organization_id__sensitivity_studies_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Organization Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SensitivityStudyCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SensitivityStudyResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Sensitivity Study List",
+        "operationId": "sensitivity_study_list_api_v1_organizations__organization_id__sensitivity_studies_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Organization Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_SensitivityStudyResponse_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/{organization_id}/sensitivity-studies/{identity}": {
+      "get": {
+        "summary": "Sensitivity Study Get",
+        "operationId": "sensitivity_study_get_api_v1_organizations__organization_id__sensitivity_studies__identity__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Organization Id"
+            }
+          },
+          {
+            "name": "identity",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Identity"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SensitivityStudyResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/{organization_id}/sensitivity-studies/{identity}/execute": {
+      "post": {
+        "summary": "Sensitivity Study Execute",
+        "operationId": "sensitivity_study_execute_api_v1_organizations__organization_id__sensitivity_studies__identity__execute_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Organization Id"
+            }
+          },
+          {
+            "name": "identity",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Identity"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SensitivityStudyExecute"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SensitivityStudyResponse"
                 }
               }
             }
@@ -4627,7 +5388,7 @@
             "$ref": "#/components/schemas/OrganizationModel-Output"
           },
           "dsl": {
-            "$ref": "#/components/schemas/ModelDSL"
+            "$ref": "#/components/schemas/ModelDSL-Output"
           },
           "ir": {
             "additionalProperties": {
@@ -5165,7 +5926,108 @@
         ],
         "title": "ConstraintMeasure"
       },
-      "ConstraintProposal": {
+      "ConstraintProposal-Input": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "7B.1",
+            "title": "Schema Version",
+            "default": "7B.1"
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "ADD_HARD_BOUND",
+              "ADD_HARD_RESOURCE_LIMIT"
+            ],
+            "title": "Operation"
+          },
+          "model_version_id": {
+            "type": "string",
+            "title": "Model Version Id"
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "source_content_hash": {
+            "type": "string",
+            "title": "Source Content Hash"
+          },
+          "source_ir_hash": {
+            "type": "string",
+            "title": "Source Ir Hash"
+          },
+          "data_snapshot_id": {
+            "type": "string",
+            "title": "Data Snapshot Id"
+          },
+          "owner_department": {
+            "type": "string",
+            "title": "Owner Department"
+          },
+          "requested_by": {
+            "type": "string",
+            "title": "Requested By"
+          },
+          "constraint": {
+            "$ref": "#/components/schemas/Constraint-Input"
+          },
+          "variable_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Variable Ids"
+          },
+          "parameters": {
+            "items": {
+              "$ref": "#/components/schemas/ParameterEvidence"
+            },
+            "type": "array",
+            "title": "Parameters"
+          },
+          "literal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LiteralEvidence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "proposal_hash": {
+            "type": "string",
+            "title": "Proposal Hash"
+          },
+          "state": {
+            "type": "string",
+            "const": "PROPOSED_READ_ONLY",
+            "title": "State",
+            "default": "PROPOSED_READ_ONLY"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "operation",
+          "model_version_id",
+          "model_version",
+          "source_content_hash",
+          "source_ir_hash",
+          "data_snapshot_id",
+          "owner_department",
+          "requested_by",
+          "constraint",
+          "variable_ids",
+          "parameters",
+          "literal",
+          "proposal_hash"
+        ],
+        "title": "ConstraintProposal"
+      },
+      "ConstraintProposal-Output": {
         "properties": {
           "schema_version": {
             "type": "string",
@@ -7288,6 +8150,75 @@
         ],
         "title": "DiagnosticsResponse"
       },
+      "DraftApprovalRequest": {
+        "properties": {
+          "proposal": {
+            "$ref": "#/components/schemas/ConstraintProposal-Input"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "proposal"
+        ],
+        "title": "DraftApprovalRequest"
+      },
+      "DraftApprovalResponse": {
+        "properties": {
+          "proposal_hash": {
+            "type": "string",
+            "title": "Proposal Hash"
+          },
+          "owner_user_id": {
+            "type": "string",
+            "title": "Owner User Id"
+          },
+          "approved": {
+            "type": "boolean",
+            "const": true,
+            "title": "Approved"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "proposal_hash",
+          "owner_user_id",
+          "approved"
+        ],
+        "title": "DraftApprovalResponse"
+      },
+      "DraftCreationResponse": {
+        "properties": {
+          "proposal_hash": {
+            "type": "string",
+            "title": "Proposal Hash"
+          },
+          "model_version_id": {
+            "type": "string",
+            "title": "Model Version Id"
+          },
+          "model_state": {
+            "type": "string",
+            "const": "DRAFT",
+            "title": "Model State"
+          },
+          "published": {
+            "type": "boolean",
+            "const": false,
+            "title": "Published",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "proposal_hash",
+          "model_version_id",
+          "model_state"
+        ],
+        "title": "DraftCreationResponse"
+      },
       "EdgeForm": {
         "properties": {
           "id": {
@@ -7347,6 +8278,109 @@
           "id"
         ],
         "title": "EditingForm"
+      },
+      "EpsilonExploreRequest": {
+        "properties": {
+          "model": {
+            "$ref": "#/components/schemas/ModelDSL-Input"
+          },
+          "primary_objective_id": {
+            "type": "string",
+            "maxLength": 100,
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+            "title": "Primary Objective Id"
+          },
+          "constrained_objective_id": {
+            "type": "string",
+            "maxLength": 100,
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+            "title": "Constrained Objective Id"
+          },
+          "epsilon_values": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "^[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?$"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "description": "Décimal fini ; 100 chiffres, exposant [-100,100]. Chaîne recommandée."
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 2,
+            "title": "Epsilon Values"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/SolveSettings-Input"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "model",
+          "primary_objective_id",
+          "constrained_objective_id",
+          "epsilon_values"
+        ],
+        "title": "EpsilonExploreRequest"
+      },
+      "EpsilonExploreResponse": {
+        "properties": {
+          "primary_objective_id": {
+            "type": "string",
+            "title": "Primary Objective Id"
+          },
+          "constrained_objective_id": {
+            "type": "string",
+            "title": "Constrained Objective Id"
+          },
+          "primary_sense": {
+            "type": "string",
+            "enum": [
+              "MAX",
+              "MIN"
+            ],
+            "title": "Primary Sense"
+          },
+          "constrained_sense": {
+            "type": "string",
+            "enum": [
+              "MAX",
+              "MIN"
+            ],
+            "title": "Constrained Sense"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/MultiobjectivePoint"
+            },
+            "type": "array",
+            "title": "Points"
+          },
+          "pareto_points": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Pareto Points"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "primary_objective_id",
+          "constrained_objective_id",
+          "primary_sense",
+          "constrained_sense",
+          "points",
+          "pareto_points"
+        ],
+        "title": "EpsilonExploreResponse"
       },
       "ExpectedPolicy": {
         "properties": {
@@ -8001,7 +9035,7 @@
           "proposal": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/ConstraintProposal"
+                "$ref": "#/components/schemas/ConstraintProposal-Output"
               },
               {
                 "type": "null"
@@ -9208,7 +10242,146 @@
         ],
         "title": "ModelCreate"
       },
-      "ModelDSL": {
+      "ModelDSL-Input": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schema Version"
+          },
+          "id": {
+            "type": "string",
+            "maxLength": 100,
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "model_version": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Model Version"
+          },
+          "data_snapshot_id": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Data Snapshot Id"
+          },
+          "scenario_id": {
+            "type": "string",
+            "maxLength": 100,
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+            "title": "Scenario Id"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "EUR",
+                  "MAD",
+                  "USD"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "dimensions": {
+            "patternProperties": {
+              "^[A-Za-z][A-Za-z0-9_]*$": {
+                "items": {
+                  "type": "string",
+                  "maxLength": 100,
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                },
+                "type": "array",
+                "maxItems": 10000,
+                "minItems": 1
+              }
+            },
+            "propertyNames": {
+              "maxLength": 100
+            },
+            "type": "object",
+            "maxProperties": 100,
+            "title": "Dimensions"
+          },
+          "departments": {
+            "items": {
+              "$ref": "#/components/schemas/Department"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "minItems": 1,
+            "title": "Departments"
+          },
+          "parameters": {
+            "patternProperties": {
+              "^[A-Za-z][A-Za-z0-9_]*$": {
+                "$ref": "#/components/schemas/Parameter-Input"
+              }
+            },
+            "propertyNames": {
+              "maxLength": 100
+            },
+            "type": "object",
+            "maxProperties": 10000,
+            "title": "Parameters"
+          },
+          "variables": {
+            "items": {
+              "$ref": "#/components/schemas/Variable-Input"
+            },
+            "type": "array",
+            "maxItems": 10000,
+            "minItems": 1,
+            "title": "Variables"
+          },
+          "constraints": {
+            "items": {
+              "$ref": "#/components/schemas/Constraint-Input"
+            },
+            "type": "array",
+            "maxItems": 10000,
+            "title": "Constraints"
+          },
+          "objectives": {
+            "items": {
+              "$ref": "#/components/schemas/Objective-Input"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Objectives"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schema_version",
+          "id",
+          "name",
+          "model_version",
+          "data_snapshot_id",
+          "scenario_id",
+          "departments",
+          "parameters",
+          "variables",
+          "constraints",
+          "objectives"
+        ],
+        "title": "ModelDSL"
+      },
+      "ModelDSL-Output": {
         "properties": {
           "schema_version": {
             "type": "string",
@@ -9325,7 +10498,7 @@
               "$ref": "#/components/schemas/Objective-Output"
             },
             "type": "array",
-            "maxItems": 1,
+            "maxItems": 10,
             "minItems": 1,
             "title": "Objectives"
           }
@@ -9385,6 +10558,328 @@
           "document"
         ],
         "title": "ModelPreview"
+      },
+      "MultiobjectivePoint": {
+        "properties": {
+          "epsilon": {
+            "type": "string",
+            "title": "Epsilon"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "public_status": {
+            "type": "string",
+            "title": "Public Status"
+          },
+          "verified_plan": {
+            "type": "boolean",
+            "title": "Verified Plan"
+          },
+          "decisions": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decisions"
+          },
+          "primary_objective_id": {
+            "type": "string",
+            "title": "Primary Objective Id"
+          },
+          "primary_objective_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Primary Objective Value"
+          },
+          "constrained_objective_id": {
+            "type": "string",
+            "title": "Constrained Objective Id"
+          },
+          "constrained_objective_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Constrained Objective Value"
+          },
+          "pareto": {
+            "type": "string",
+            "enum": [
+              "UNCOMPARABLE",
+              "PARETO",
+              "DOMINATED"
+            ],
+            "title": "Pareto"
+          },
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "epsilon",
+          "status",
+          "public_status",
+          "verified_plan",
+          "decisions",
+          "primary_objective_id",
+          "primary_objective_value",
+          "constrained_objective_id",
+          "constrained_objective_value",
+          "pareto",
+          "run_id",
+          "warnings"
+        ],
+        "title": "MultiobjectivePoint"
+      },
+      "NvidiaArtifactExportGrant": {
+        "properties": {
+          "artifact_type": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Artifact Type"
+          },
+          "artifact_id": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Artifact Id"
+          },
+          "content_hash": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Content Hash"
+          },
+          "purpose": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Purpose"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artifact_type",
+          "artifact_id",
+          "content_hash",
+          "purpose"
+        ],
+        "title": "NvidiaArtifactExportGrant"
+      },
+      "NvidiaArtifactExportResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "organization_id": {
+            "type": "string",
+            "title": "Organization Id"
+          },
+          "artifact_type": {
+            "type": "string",
+            "title": "Artifact Type"
+          },
+          "artifact_id": {
+            "type": "string",
+            "title": "Artifact Id"
+          },
+          "content_hash": {
+            "type": "string",
+            "title": "Content Hash"
+          },
+          "purpose": {
+            "type": "string",
+            "title": "Purpose"
+          },
+          "granted_by": {
+            "type": "string",
+            "title": "Granted By"
+          },
+          "granted_at": {
+            "type": "integer",
+            "title": "Granted At"
+          },
+          "revoked_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked By"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "organization_id",
+          "artifact_type",
+          "artifact_id",
+          "content_hash",
+          "purpose",
+          "granted_by",
+          "granted_at",
+          "revoked_by",
+          "revoked_at",
+          "active"
+        ],
+        "title": "NvidiaArtifactExportResponse"
+      },
+      "NvidiaPolicyResponse": {
+        "properties": {
+          "organization_id": {
+            "type": "string",
+            "title": "Organization Id"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "calls_per_hour": {
+            "type": "integer",
+            "title": "Calls Per Hour"
+          },
+          "max_tokens": {
+            "type": "integer",
+            "title": "Max Tokens"
+          },
+          "consent_version": {
+            "type": "string",
+            "title": "Consent Version"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "updated_by": {
+            "type": "string",
+            "title": "Updated By"
+          },
+          "updated_at": {
+            "type": "integer",
+            "title": "Updated At"
+          },
+          "configured": {
+            "type": "boolean",
+            "title": "Configured"
+          },
+          "has_api_key": {
+            "type": "boolean",
+            "title": "Has Api Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "organization_id",
+          "enabled",
+          "model",
+          "calls_per_hour",
+          "max_tokens",
+          "consent_version",
+          "revision",
+          "updated_by",
+          "updated_at",
+          "configured",
+          "has_api_key"
+        ],
+        "title": "NvidiaPolicyResponse"
+      },
+      "NvidiaPolicyUpdate": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Model",
+            "default": "nvidia/nemotron-3.5-lightning-30b-a3b"
+          },
+          "calls_per_hour": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Calls Per Hour",
+            "default": 20
+          },
+          "max_tokens": {
+            "type": "integer",
+            "maximum": 1024.0,
+            "minimum": 64.0,
+            "title": "Max Tokens",
+            "default": 512
+          },
+          "consent_version": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Consent Version",
+            "default": "1"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "enabled"
+        ],
+        "title": "NvidiaPolicyUpdate"
       },
       "Objective-Input": {
         "properties": {
@@ -10319,6 +11814,33 @@
         ],
         "title": "Page[MembershipResponse]"
       },
+      "Page_NvidiaArtifactExportResponse_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/NvidiaArtifactExportResponse"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[NvidiaArtifactExportResponse]"
+      },
       "Page_OptimizationJobResponse_": {
         "properties": {
           "items": {
@@ -10399,6 +11921,33 @@
           "offset"
         ],
         "title": "Page[ScenarioResponse]"
+      },
+      "Page_SensitivityStudyResponse_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SensitivityStudyResponse"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[SensitivityStudyResponse]"
       },
       "Page_WorkspaceResponse_": {
         "properties": {
@@ -11823,6 +13372,329 @@
         ],
         "title": "ScenarioResponse"
       },
+      "SensitivityPointResponse": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "scenario_id": {
+            "type": "string",
+            "title": "Scenario Id"
+          },
+          "model_version_id": {
+            "type": "string",
+            "title": "Model Version Id"
+          },
+          "graph_snapshot_id": {
+            "type": "string",
+            "title": "Graph Snapshot Id"
+          },
+          "graph_state": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "PUBLISHED"
+            ],
+            "title": "Graph State"
+          },
+          "model_state": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "PUBLISHED"
+            ],
+            "title": "Model State"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "job_state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "QUEUED",
+                  "RUNNING",
+                  "SUCCEEDED",
+                  "FAILED",
+                  "CANCELLED"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job State"
+          },
+          "job_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Error"
+          },
+          "solver_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Solver Status"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id"
+          },
+          "comparison": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ComparisonReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "diagnostics": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DiagnosticsReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "index",
+          "value",
+          "unit",
+          "scenario_id",
+          "model_version_id",
+          "graph_snapshot_id",
+          "graph_state",
+          "model_state",
+          "job_id",
+          "job_state",
+          "job_error",
+          "solver_status",
+          "run_id",
+          "comparison",
+          "diagnostics"
+        ],
+        "title": "SensitivityPointResponse"
+      },
+      "SensitivityStudyCreate": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 100,
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason"
+          },
+          "source_model_version_id": {
+            "type": "string",
+            "title": "Source Model Version Id"
+          },
+          "expected_source_content_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Expected Source Content Hash"
+          },
+          "baseline_run_id": {
+            "type": "string",
+            "title": "Baseline Run Id"
+          },
+          "policy_version_id": {
+            "type": "string",
+            "title": "Policy Version Id"
+          },
+          "expected_policy_content_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Expected Policy Content Hash"
+          },
+          "rule_id": {
+            "type": "string",
+            "maxLength": 100,
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+            "title": "Rule Id"
+          },
+          "values": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "^[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?$"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "description": "Décimal fini ; 100 chiffres, exposant [-100,100]. Chaîne recommandée."
+            },
+            "type": "array",
+            "maxItems": 20,
+            "minItems": 2,
+            "title": "Values"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "reason",
+          "source_model_version_id",
+          "expected_source_content_hash",
+          "baseline_run_id",
+          "policy_version_id",
+          "expected_policy_content_hash",
+          "rule_id",
+          "values"
+        ],
+        "title": "SensitivityStudyCreate"
+      },
+      "SensitivityStudyExecute": {
+        "properties": {
+          "settings": {
+            "$ref": "#/components/schemas/SolveSettings-Input"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "SensitivityStudyExecute"
+      },
+      "SensitivityStudyResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "organization_id": {
+            "type": "string",
+            "title": "Organization Id"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "created_by": {
+            "type": "string",
+            "title": "Created By"
+          },
+          "created_at": {
+            "type": "integer",
+            "title": "Created At"
+          },
+          "content_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Content Hash"
+          },
+          "source_model_version_id": {
+            "type": "string",
+            "title": "Source Model Version Id"
+          },
+          "baseline_run_id": {
+            "type": "string",
+            "title": "Baseline Run Id"
+          },
+          "policy_version_id": {
+            "type": "string",
+            "title": "Policy Version Id"
+          },
+          "rule_id": {
+            "type": "string",
+            "title": "Rule Id"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/SensitivityPointResponse"
+            },
+            "type": "array",
+            "title": "Points"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "organization_id",
+          "key",
+          "name",
+          "reason",
+          "created_by",
+          "created_at",
+          "content_hash",
+          "source_model_version_id",
+          "baseline_run_id",
+          "policy_version_id",
+          "rule_id",
+          "unit",
+          "points"
+        ],
+        "title": "SensitivityStudyResponse"
+      },
       "SolveSettings-Input": {
         "properties": {
           "time_limit_seconds": {
@@ -11856,6 +13728,16 @@
               }
             ],
             "title": "Node Limit"
+          },
+          "backend": {
+            "type": "string",
+            "enum": [
+              "AUTO",
+              "HIGHS",
+              "CP_SAT"
+            ],
+            "title": "Backend",
+            "default": "AUTO"
           },
           "verification": {
             "$ref": "#/components/schemas/VerificationSettings-Input"
@@ -11898,6 +13780,16 @@
               }
             ],
             "title": "Node Limit"
+          },
+          "backend": {
+            "type": "string",
+            "enum": [
+              "AUTO",
+              "HIGHS",
+              "CP_SAT"
+            ],
+            "title": "Backend",
+            "default": "AUTO"
           },
           "verification": {
             "$ref": "#/components/schemas/VerificationSettings-Output"
@@ -12171,6 +14063,108 @@
         "additionalProperties": false,
         "type": "object",
         "title": "StructureDraft"
+      },
+      "TemplateCatalogResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TemplateSummary"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "TemplateCatalogResponse"
+      },
+      "TemplateDuplicateRequest": {
+        "properties": {
+          "key_suffix": {
+            "type": "string",
+            "title": "Key Suffix"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key_suffix"
+        ],
+        "title": "TemplateDuplicateRequest"
+      },
+      "TemplateDuplicateResponse": {
+        "properties": {
+          "template_id": {
+            "type": "string",
+            "title": "Template Id"
+          },
+          "graph_snapshot_id": {
+            "type": "string",
+            "title": "Graph Snapshot Id"
+          },
+          "model_version_id": {
+            "type": "string",
+            "title": "Model Version Id"
+          },
+          "model_state": {
+            "type": "string",
+            "const": "DRAFT",
+            "title": "Model State"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "template_id",
+          "graph_snapshot_id",
+          "model_version_id",
+          "model_state"
+        ],
+        "title": "TemplateDuplicateResponse"
+      },
+      "TemplateSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "sector": {
+            "type": "string",
+            "enum": [
+              "industry",
+              "university",
+              "hospital",
+              "project"
+            ],
+            "title": "Sector"
+          },
+          "synthetic": {
+            "type": "boolean",
+            "const": true,
+            "title": "Synthetic"
+          },
+          "path": {
+            "type": "string",
+            "title": "Path"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "sector",
+          "synthetic",
+          "path"
+        ],
+        "title": "TemplateSummary"
       },
       "Term-Input": {
         "properties": {

@@ -16,7 +16,7 @@ from sqlalchemy import (
 from sqlalchemy.sql.elements import ColumnElement
 from sqlalchemy.orm import Session, sessionmaker
 
-SCHEMA_REVISION = "0007_workspace"
+SCHEMA_REVISION = "0010_assistant_proposals"
 
 
 @dataclass(frozen=True)

@@ -13,6 +13,7 @@ export function job(overrides: Partial<OptimizationJob> = {}): OptimizationJob {
       mip_rel_gap: 0,
       presolve: true,
       node_limit: null,
+      backend: "AUTO",
       verification: {
         bound_tolerance: "1E-7",
         constraint_tolerance: "1E-7",

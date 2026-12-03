@@ -1,51 +1,8 @@
 import { selectOrganization } from "./support/navigation";
 import { expect, test } from "@playwright/test";
-import { spawn, type ChildProcess } from "node:child_process";
-import { once } from "node:events";
-import { fileURLToPath } from "node:url";
 import { factory, university } from "./support/fixtures";
 import type { ChangePolicy, Scenario } from "../../src/api/types";
-
-function startWorker() {
-  if (!process.env.BRAIN_DATABASE_URL) throw new Error("Runtime URL required");
-  const env = Object.fromEntries(
-    Object.entries(process.env).filter(([key]) =>
-      [
-        "PATH",
-        "Path",
-        "SYSTEMROOT",
-        "SystemRoot",
-        "WINDIR",
-        "TEMP",
-        "TMP",
-        "HOME",
-        "LANG",
-        "APPDATA",
-        "LOCALAPPDATA",
-        "USERPROFILE",
-        "PYTHONPATH",
-        "VIRTUAL_ENV",
-        "BRAIN_DATABASE_URL",
-      ].includes(key),
-    ),
-  );
-  return spawn(
-    process.env.STUDIO_PYTHON || "python",
-    ["-m", "brain.platform.worker"],
-    {
-      cwd: fileURLToPath(new URL("../../../", import.meta.url)),
-      env,
-      stdio: "ignore",
-      windowsHide: true,
-    },
-  );
-}
-async function stopWorker(worker: ChildProcess) {
-  if (worker.exitCode !== null || worker.signalCode !== null) return;
-  const exited = once(worker, "exit");
-  worker.kill("SIGTERM");
-  await exited;
-}
+import { startWorker, stopWorker } from "./support/worker";
 
 for (const [sector, fixture, parameter, low, high, proposed] of [
   ["factory", factory, "delivery_capacity_units", "40", "70", "45"],

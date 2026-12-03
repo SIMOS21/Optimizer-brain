@@ -5,12 +5,12 @@ const valid = {
   BRAIN_DATABASE_URL:
     "postgresql+psycopg://brain_app:synthetic@127.0.0.1:55432/optimizer_brain_e2e",
   STUDIO_E2E: "1",
-  STUDIO_BASE_URL: "http://127.0.0.1:5181",
+  STUDIO_BASE_URL: "http://127.0.0.1:5182",
   STUDIO_API_TARGET: "http://127.0.0.1:8002",
   STUDIO_E2E_FIXTURES_DIR: "/synthetic/fixtures",
 };
 it("requires the dedicated database and separate service ports", () => {
-  expect(e2eEnvironment(valid).baseURL).toBe("http://127.0.0.1:5181");
+  expect(e2eEnvironment(valid).baseURL).toBe("http://127.0.0.1:5182");
 });
 it.each([
   {

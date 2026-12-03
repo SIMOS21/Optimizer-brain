@@ -28,8 +28,6 @@ class NvidiaSettings:
     timeout: int = 20
     max_tokens: int = 512
     enabled: bool = False
-    organizations: frozenset[str] = frozenset()
-    public_model_hashes: frozenset[str] = frozenset()
     calls_per_hour: int = 20
 
     def __post_init__(self) -> None:
@@ -49,9 +47,6 @@ class NvidiaSettings:
             # Invalid optional provider configuration must not affect offline solving.
             return cls()
 
-        def values(key: str) -> frozenset[str]:
-            return frozenset(x.strip() for x in os.environ.get(key, "").split(",") if x.strip())
-
         return cls(
             api_key=os.environ.get("NVIDIA_API_KEY", ""),
             model=os.environ.get("NVIDIA_MODEL", "nvidia/nemotron-3.5-lightning-30b-a3b"),
@@ -59,8 +54,6 @@ class NvidiaSettings:
             timeout=int(os.environ.get("NVIDIA_TIMEOUT", "20")),
             max_tokens=int(os.environ.get("NVIDIA_MAX_TOKENS", "512")),
             enabled=os.environ.get("NVIDIA_ENABLED") == "true",
-            organizations=values("NVIDIA_ALLOWED_ORGANIZATIONS"),
-            public_model_hashes=values("NVIDIA_PUBLIC_MODEL_HASHES"),
             calls_per_hour=int(os.environ.get("NVIDIA_CALLS_PER_HOUR", "20")),
         )
 

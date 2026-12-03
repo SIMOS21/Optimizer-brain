@@ -22,6 +22,19 @@ import type {
   FormulationInput,
   FormulationPreview,
   FormulationResult,
+  NvidiaPolicy,
+  NvidiaPolicyUpdate,
+  NvidiaArtifactExport,
+  NvidiaArtifactExportGrant,
+  SensitivityStudy,
+  SensitivityStudyCreate,
+  EpsilonExploreRequest,
+  EpsilonExploreResponse,
+  DraftApprovalRequest,
+  DraftApprovalResponse,
+  DraftCreationResponse,
+  TemplateCatalogResponse,
+  TemplateDuplicateResponse,
 } from "./types";
 import { decode, parsePrecise } from "./validation";
 import { canonical } from "./validation";
@@ -448,6 +461,166 @@ export class ApiClient {
     );
     if (result.id !== id)
       throw new Error("Organisation incompatible avec la route active.");
+    return result;
+  }
+  async nvidiaPolicy(org: string): Promise<NvidiaPolicy> {
+    return this.request(
+      `/organizations/${encodeURIComponent(org)}/nvidia/policy`,
+      "NvidiaPolicyResponse",
+    );
+  }
+  async updateNvidiaPolicy(
+    org: string,
+    body: NvidiaPolicyUpdate,
+  ): Promise<NvidiaPolicy> {
+    return this.request(
+      `/organizations/${encodeURIComponent(org)}/nvidia/policy`,
+      "NvidiaPolicyResponse",
+      "PUT",
+      body,
+    );
+  }
+  async nvidiaExports(org: string): Promise<Page<NvidiaArtifactExport>> {
+    return this.request(
+      `/organizations/${encodeURIComponent(org)}/nvidia/exports?limit=50&offset=0`,
+      "Page_NvidiaArtifactExportResponse_",
+    );
+  }
+  async grantNvidiaExport(
+    org: string,
+    body: NvidiaArtifactExportGrant,
+  ): Promise<NvidiaArtifactExport> {
+    return this.request(
+      `/organizations/${encodeURIComponent(org)}/nvidia/exports`,
+      "NvidiaArtifactExportResponse",
+      "POST",
+      body,
+    );
+  }
+  async revokeNvidiaExport(
+    org: string,
+    id: string,
+  ): Promise<NvidiaArtifactExport> {
+    return this.request(
+      `/organizations/${encodeURIComponent(org)}/nvidia/exports/${encodeURIComponent(id)}/revoke`,
+      "NvidiaArtifactExportResponse",
+      "POST",
+    );
+  }
+  async templates(org: string): Promise<TemplateCatalogResponse> {
+    return this.request(
+      `/organizations/${encodeURIComponent(org)}/templates`,
+      "TemplateCatalogResponse",
+    );
+  }
+  async duplicateTemplate(
+    org: string,
+    templateId: string,
+    keySuffix: string,
+  ): Promise<TemplateDuplicateResponse> {
+    return this.request(
+      `/organizations/${encodeURIComponent(org)}/templates/${encodeURIComponent(templateId)}/duplicate`,
+      "TemplateDuplicateResponse",
+      "POST",
+      { key_suffix: keySuffix },
+    );
+  }
+  async epsilonConstraint(
+    body: EpsilonExploreRequest,
+  ): Promise<EpsilonExploreResponse> {
+    return this.request(
+      "/models/epsilon-constraint",
+      "EpsilonExploreResponse",
+      "POST",
+      body,
+    );
+  }
+  async formulationApproveDraft(
+    org: string,
+    body: DraftApprovalRequest,
+  ): Promise<DraftApprovalResponse> {
+    return this.request(
+      `/organizations/${encodeURIComponent(org)}/constraint-assistant/proposals/approve`,
+      "DraftApprovalResponse",
+      "POST",
+      body,
+    );
+  }
+  async formulationCreateDraft(
+    org: string,
+    body: DraftApprovalRequest,
+  ): Promise<DraftCreationResponse> {
+    return this.request(
+      `/organizations/${encodeURIComponent(org)}/constraint-assistant/proposals/create-draft`,
+      "DraftCreationResponse",
+      "POST",
+      body,
+    );
+  }
+  async sensitivityStudies(org: string): Promise<Page<SensitivityStudy>> {
+    const result = await this.request(
+      `/organizations/${encodeURIComponent(org)}/sensitivity-studies?limit=50&offset=0`,
+      "Page_SensitivityStudyResponse_",
+    );
+    if (result.items.some((study) => study.organization_id !== org))
+      throw new Error("Étude reçue depuis une autre organisation.");
+    return result;
+  }
+  async changePolicies(org: string): Promise<Page<ChangePolicy>> {
+    const result = await this.request(
+      `/organizations/${encodeURIComponent(org)}/scenario-change-policies?limit=100&offset=0`,
+      "Page_ChangePolicyResponse_",
+    );
+    if (result.items.some((policy) => policy.organization_id !== org))
+      throw new Error("Politique reçue depuis une autre organisation.");
+    return result;
+  }
+  async createSensitivityStudy(
+    org: string,
+    body: SensitivityStudyCreate,
+  ): Promise<SensitivityStudy> {
+    const result = await this.request(
+      `/organizations/${encodeURIComponent(org)}/sensitivity-studies`,
+      "SensitivityStudyResponse",
+      "POST",
+      body,
+    );
+    if (result.organization_id !== org || result.key !== body.key)
+      throw new Error("Étude enregistrée incompatible avec la demande.");
+    return result;
+  }
+  async executeSensitivityStudy(
+    org: string,
+    id: string,
+  ): Promise<SensitivityStudy> {
+    const result = await this.request(
+      `/organizations/${encodeURIComponent(org)}/sensitivity-studies/${encodeURIComponent(id)}/execute`,
+      "SensitivityStudyResponse",
+      "POST",
+      {},
+    );
+    if (result.organization_id !== org || result.id !== id)
+      throw new Error("Résultat incompatible avec l’étude sélectionnée.");
+    return result;
+  }
+  async publishSensitivityGraph(org: string, id: string): Promise<GraphArtifact> {
+    const result = await this.request(
+      `/organizations/${encodeURIComponent(org)}/graphs/${encodeURIComponent(id)}/publish`,
+      "GraphArtifactResponse",
+      "POST",
+    );
+    if (result.organization_id !== org || result.id !== id)
+      throw new Error("Graphe publié incompatible avec l’étude.");
+    return result;
+  }
+  async publishSensitivityModel(org: string, id: string): Promise<ModelArtifact> {
+    const result = await this.request(
+      `/organizations/${encodeURIComponent(org)}/model-versions/${encodeURIComponent(id)}/publish`,
+      "ModelArtifactResponse",
+      "POST",
+    );
+    if (result.organization_id !== org || result.id !== id)
+      throw new Error("Modèle publié incompatible avec l’étude.");
     return result;
   }
   departments(org: string): Promise<Department[]> {

@@ -230,12 +230,17 @@ def evaluate(
         owner_department=constraint.owner_department,
         requested_by=actor_id,
         constraint=constraint,
-        variable_ids=tuple(t.variable for t in row.terms),
-        parameters=tuple(evidence),
+        variable_ids=[t.variable for t in row.terms],
+        parameters=evidence,
         literal=literal,
     )
     proposal = ConstraintProposal.model_validate(
-        {**proposal_data, "proposal_hash": checksum(canonical_json(proposal_data))}
+        {**proposal_data, "proposal_hash": "0" * 64}
+    )
+    proposal_payload = proposal.model_dump(mode="json")
+    proposal_payload.pop("proposal_hash", None)
+    proposal = proposal.model_copy(
+        update={"proposal_hash": checksum(canonical_json(proposal_payload))}
     )
     # This in-memory extension has explicitly unapproved provenance and is NEVER
     # exported as a compiled model or solver input. Only diagnostic findings are

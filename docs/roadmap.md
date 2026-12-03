@@ -1,5 +1,20 @@
 # État implémenté
 
+## Gate local du 3 décembre 2026
+
+Validation sur la branche locale `feature/umb-3-data-draft-workspace`, HEAD
+`11e3841`: **869 pytest passés / 13 ignorés**, **334 Vitest** et **115
+Playwright** passés; Ruff, mypy (76 fichiers), TypeScript, ESLint et build
+réussis. Les goldens usine 4100, université 17, hôpital 1 et projet 5 sont
+`OPTIMAL` et vérifiés indépendamment dans la portée des tolérances du solveur.
+Les 13 skips et les limites sont détaillés dans le
+[rapport final](FINAL_PROJECT_REPORT.md) et le [journal local](finalization/LOCAL_PROGRESS.md).
+
+Verdict de cette révision : **READY FOR LOCAL DEMO**, mais **NOT READY FOR
+CONTROLLED STAGING** (staging actif à la migration 0009, code à 0010, HTTPS
+absent) et **NOT READY FOR PRODUCTION**. La PR #19 a été fusionnée; cette
+livraison vise `main`, sans fusion automatique.
+
 | Phase | État et preuve locale |
 |---|---|
 | 0 — Audit/conservation | Livrée : audit, démonstrateur historique, 14 tests conservés, outils de qualité configurés |
@@ -21,17 +36,20 @@
 | 7B — NVIDIA Conversational Constraint Assistant | Première tranche en lecture seule : formulation française, clarifications, sélection d'alias, propositions HARD exactes non approuvées, contrôles de provenance/unités/propriétaires et diagnostics statiques. Aucun DRAFT faute de workflow d'accord adapté ; voir validation-phase-7b.md et ADR 0016. |
 | UMB-1 — Universal Project Builder | Parcours visuel d'organisation personnalisée, départements/responsables, ressources/capacités exactes, relations, prévisualisation, validation serveur sans écriture et graphe DRAFT relu. Préparations de variables locales uniquement, sans objectif fictif ; voir validation-umb-1.md et ADR 0017. |
 | UMB-2 — Visual Mathematical Model Builder | Constructeur visuel sur graphe publié : variables scalaires persistées, imports explicites, ResourceUse, contraintes HARD et objectif unique ; composition/preview serveur, modèle DRAFT relu, publication séparée et Optimization Center existant. Branche de revue ; voir validation-umb-2.md et ADR 0018. |
-| 5C, 6, reste de 7 et 8 | Non implémentés |
+| B — NVIDIA dynamique | COMPLETE pour le fournisseur simulé : gouvernance ADMIN, quotas, exports explicites/révocation, RBAC et isolation validés par PostgreSQL et 2 E2E; aucun appel hébergé ; voir ADR 0020 et le suivi local |
+| 5C — Sensitivity Lab | Livrée : études persistées, variations régies par politiques, publication séparée, worker réel, PostgreSQL, diagnostics revérifiés, INFEASIBLE/TIME_LIMIT, isolation et Playwright ; voir ADR 0021 |
+| 6A — Priorités lexicographiques, epsilon-constraint et Pareto | Livrée : DSL jusqu'à 10 objectifs, HiGHS lexicographique, epsilon-constraint, filtrage Pareto serveur, vérification indépendante et visualisation Studio |
+| 6B — CP-SAT fondation | PARTIAL : OR-Tools CP-SAT pour modèles entiers/binaires et vérification indépendante testés; affectations/calendriers spécialisés et E2E restent à développer |
+| 7 — Assistant NVIDIA humainement gouverné | PARTIAL : propositions strictes, accord propriétaire puis création DRAFT APPROVER et publication séparée testés; redémarrage OS de l'API non exercé. Aucun appel hébergé |
+| 8 — Templates, benchmarks et exploitation | PARTIAL : quatre templates, duplication DRAFT, benchmarks synthétiques, Docker Compose et backup/restore isolé; résolution E2E d'un modèle issu d'un template, staging HTTPS et observabilité restent à valider |
 
 UMB-2 : constructeur visuel mathématique sur branche de revue, compilation sans
 écriture, fragments réels et sauvegarde DRAFT avec publication/lancement séparés ;
-voir validation-umb-2.md et ADR 0018. La politique NVIDIA multi-tenant dynamique
-reste non implémentée.
-Le lot A du programme final ajoute UMB-3 sur une branche de revue :
-imports CSV, catalogue de données immuables et formulaires privés versionnés.
-Voir [les contrats et limites](data-workspace-umb3.md), l'ADR 0019 et
-[le suivi global](FINAL_PROJECT_REPORT.md). La validation de ce lot est en cours ;
-elle ne vaut pas livraison des autres phases restantes.
+voir validation-umb-2.md et ADR 0018.
+UMB-3 (imports CSV, snapshots, brouillons privés et reprise) est validé
+localement sur la branche de travail. Voir [les contrats et limites](data-workspace-umb3.md),
+l'ADR 0019 et le [rapport final](FINAL_PROJECT_REPORT.md). Cette validation
+n'implique pas que les phases 6B, 7, 8 ou l'exploitation soient complètes.
 UMB-1 utilise les règles et le Gateway 7A/7B existants sans les modifier.
 
 La phase 2 livre IR → matrices → résultat brut → vérification indépendante →
@@ -41,6 +59,12 @@ La phase 3 conserve ce pipeline : aucun changement dans le kernel, l'adaptateur
 HiGHS ou le vérificateur. Son état observé est décrit dans validation-phase-3.md ;
 ses choix et limites dans l'ADR 0003. Les snapshots locaux ne constituent pas une
 isolation multi-tenant ni une approbation authentifiée.
+La phase 5C ajoute Sensitivity Lab sans modifier le kernel, HiGHS ni le
+vérificateur : les changements utilisent les politiques publiées 5B, les
+scénarios restent DRAFT jusqu'à publication explicite et seuls les runs persistés
+alimentent comparaisons/diagnostics. PostgreSQL, le worker réel et Playwright
+ont été validés localement; voir `finalization/validation-phase-5c.md` et l'ADR 0021.
+
 La phase 4A ajoute une application sécurisée indépendante et ne modifie pas ces
 interfaces locales. Ses contrats et limites figurent dans platform-phase-4a.md et
 l'ADR 0004. Le booléen approved des sources n'est pas une publication authentifiée.

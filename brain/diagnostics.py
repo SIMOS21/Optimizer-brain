@@ -1,9 +1,11 @@
 """Deterministic bottleneck reports; binding is not the same as shadow price."""
+from typing import Any
+
 from .models import Scenario
 from .optimizer import Solution
 
 
-def resource_report(s: Scenario, solution: Solution) -> list[dict]:
+def resource_report(s: Scenario, solution: Solution) -> list[dict[str, Any]]:
     if not solution.metrics or not solution.metrics.get('feasible') or not solution.plan:
         return []
     m = solution.metrics

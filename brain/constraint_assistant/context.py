@@ -133,6 +133,8 @@ def build_preview(
     owners: dict[str, bool],
     authority_fingerprint: str,
     settings: NvidiaSettings,
+    *,
+    authorized: bool = True,
 ) -> FormulationPreview:
     literals, operators, questions = analyze_text(request.message)
     model = composition.model
@@ -195,8 +197,7 @@ def build_preview(
         "DISABLED"
         if not settings.enabled
         else "NOT_AUTHORIZED"
-        if org not in settings.organizations
-        or request.expected_content_hash not in settings.public_model_hashes
+        if not authorized
         else "MISSING_API_KEY"
         if not settings.api_key
         else "READY"

@@ -3,6 +3,7 @@
 from copy import deepcopy
 from concurrent.futures import ThreadPoolExecutor
 import io
+import time
 from types import SimpleNamespace
 
 import pytest
@@ -76,6 +77,25 @@ def make_policy(p, *, publish=True, body=None):
         assert response.status_code == 200, response.text
         record = response.json()
     return record
+
+
+def test_policy_catalog_orders_newest_first_across_pages(platform):
+    p = platform
+    source = p.model()
+    first_body = policy_body(p, source)
+    first_body["key"] = "a_policy"
+    first = make_policy(p, publish=False, body=first_body)
+    time.sleep(1.1)
+    second_body = policy_body(p, source)
+    second_body["key"] = "z_policy"
+    second = make_policy(p, publish=False, body=second_body)
+
+    latest = p.request("GET", p.base + "/scenario-change-policies?limit=1").json()
+    previous = p.request(
+        "GET", p.base + "/scenario-change-policies?limit=1&offset=1"
+    ).json()
+    assert latest["items"][0]["id"] == second["id"]
+    assert previous["items"][0]["id"] == first["id"]
 
 
 def proposal(p, policy, value="45", **updates):

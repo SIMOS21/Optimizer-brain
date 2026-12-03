@@ -21,6 +21,7 @@ from brain.kernel import compile_model, verify_plan
 from brain.kernel.__main__ import main
 from brain.kernel.verification import SolutionVerifier, VerificationSettings
 from brain.solvers.contracts import SolveSettings
+from brain.solvers.cpsat import CpSatAdapter
 from brain.solvers.highs import HighsAdapter, to_milp
 from brain.solvers.orchestrator import SolverOrchestrator
 
@@ -613,6 +614,156 @@ def test_api_nonstandard_nan_is_422():
         "/api/v1/models/solve", content=text, headers={"content-type": "application/json"}
     )
     assert response.status_code == 422
+
+
+def test_epsilon_constraint_api_returns_only_verified_pareto_points():
+    client = TestClient(app)
+    instance = model()
+    instance["variables"][0]["lb"] = "0"
+    instance["variables"][0]["ub"] = "10"
+    instance["variables"][0]["type"] = "INTEGER"
+    instance["variables"].append(variable("y", "INTEGER", "0", "10"))
+    instance["constraints"] = [row("limit", {"x": 1, "y": 1}, "<=", 6)]
+    instance["objectives"] = [
+        {
+            **ORIGIN,
+            "id": "profit",
+            "owner_department": "owner",
+            "sense": "MAX",
+            "priority": 1,
+            "unit": "EUR",
+            "terms": [
+                {"variable": "x", "coefficient": "2", "coefficient_unit": "EUR/1"}
+            ],
+        },
+        {
+            **ORIGIN,
+            "id": "secondary",
+            "owner_department": "owner",
+            "sense": "MAX",
+            "priority": 2,
+            "unit": "1",
+            "terms": [
+                {"variable": "y", "coefficient": "1", "coefficient_unit": "1"}
+            ],
+        },
+    ]
+    request_body = {
+        "model": instance,
+        "primary_objective_id": "profit",
+        "constrained_objective_id": "secondary",
+        "epsilon_values": ["0", "2", "4", "6"],
+    }
+    response = client.post("/api/v1/models/epsilon-constraint", json=request_body)
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    assert payload["primary_objective_id"] == "profit"
+    assert payload["constrained_objective_id"] == "secondary"
+    assert len(payload["points"]) == 4
+    assert all(point["verified_plan"] for point in payload["points"])
+    assert all(point["status"] == "OPTIMAL" for point in payload["points"])
+    assert payload["pareto_points"]
+    for point in payload["points"]:
+        if point["pareto"] == "PARETO":
+            assert point["primary_objective_value"] is not None
+            assert point["constrained_objective_value"] is not None
+
+    oversized_request = {
+        **request_body,
+        "epsilon_values": ["0", "1", "2", "3", "4", "5", "6"],
+        "settings": {"time_limit_seconds": 20},
+    }
+    oversized = client.post("/api/v1/models/epsilon-constraint", json=oversized_request)
+    assert oversized.status_code == 422
+    assert "Budget total" in oversized.text
+
+
+def test_cp_sat_backend_solves_exact_integer_assignment():
+    instance = model(
+        variables=[
+            variable("x", "INTEGER", "0", "10"),
+            variable("y", "INTEGER", "0", "10"),
+        ],
+        coefficients={"x": 2, "y": 1},
+        constraints=[row("limit", {"x": 1, "y": 1}, "<=", 6)],
+    )
+    result = SolverOrchestrator().run(
+        json.dumps(instance),
+        SolveSettings(backend="CP_SAT"),
+    )
+    assert result.status == "OPTIMAL"
+    assert result.solver_name == "cp-sat"
+    assert dict(result.decision_values or {}) == {"x": 6.0, "y": 0.0}
+    assert str(result.objective_value) == "12"
+    assert result.validation_report is not None
+    assert result.validation_report.valid
+    automatic = SolverOrchestrator().run(json.dumps(instance), SolveSettings())
+    assert automatic.status == "OPTIMAL"
+    assert automatic.solver_name == "highs"
+
+
+@pytest.mark.parametrize(("lower", "upper"), [(None, "5"), ("0", None), (None, None)])
+def test_cp_sat_rejects_integer_variables_without_finite_bounds(lower, upper):
+    instance = model([variable("x", "INTEGER", lower, upper)])
+    ir = compile_model(instance)
+    adapter = CpSatAdapter()
+
+    support = adapter.supports(ir)
+    assert not support.supported
+    assert "bornes finies" in support.issues[0]
+    with pytest.raises(ValueError, match="bornes finies"):
+        adapter.solve(ir, SolveSettings(backend="CP_SAT"))
+
+    result = SolverOrchestrator().run(instance, SolveSettings(backend="CP_SAT"))
+    assert result.status == "INVALID_MODEL"
+    assert "bornes finies" in result.solver_message
+
+
+def test_lexicographic_multiobjective_hiGHS():
+    instance = model()
+    instance["variables"][0]["lb"] = "0"
+    instance["variables"][0]["ub"] = "10"
+    instance["variables"][0]["type"] = "INTEGER"
+    instance["variables"].append(variable("y", "INTEGER", "0", "10"))
+    instance["constraints"] = [
+        row("limit", {"x": 1, "y": 1}, "<=", 6)
+    ]
+    instance["objectives"] = [
+        {
+            **ORIGIN,
+            "id": "profit",
+            "owner_department": "owner",
+            "sense": "MAX",
+            "priority": 1,
+            "unit": "EUR",
+            "terms": [
+                {
+                    "variable": "x",
+                    "coefficient": "2",
+                    "coefficient_unit": "EUR/1",
+                }
+            ],
+        },
+        {
+            **ORIGIN,
+            "id": "secondary",
+            "owner_department": "owner",
+            "sense": "MAX",
+            "priority": 2,
+            "unit": "1",
+            "terms": [
+                {
+                    "variable": "y",
+                    "coefficient": "1",
+                    "coefficient_unit": "1",
+                }
+            ],
+        },
+    ]
+    result = SolverOrchestrator().run(json.dumps(instance), SolveSettings())
+    assert result.status == "OPTIMAL"
+    assert dict(result.decision_values or ()) == {"x": 6.0, "y": 0.0}
+    assert str(result.objective_value) == "12"
 
 
 @pytest.mark.parametrize("literal", ["Infinity", "-Infinity", "1e400", "1e-400"])

@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "organization": {
+    "id": "synthetic_project",
+    "name": "Portefeuille synthétique",
+    "data_snapshot_id": "synthetic_project_v1",
+    "source": "synthetic_template",
+    "approved": true,
+    "version": "1"
+  },
+  "departments": [
+    {
+      "id": "portfolio",
+      "name": "Projets",
+      "owner_id": "template_owner",
+      "source": "synthetic_template",
+      "approved": true,
+      "version": "1"
+    },
+    {
+      "id": "finance",
+      "name": "Finance",
+      "owner_id": "template_owner",
+      "source": "synthetic_template",
+      "approved": true,
+      "version": "1"
+    }
+  ],
+  "resources": [
+    {
+      "id": "project_budget",
+      "name": "Budget projet",
+      "unit": "EUR",
+      "capacity": {"parameter": "budget"},
+      "capacity_version": "1",
+      "owner_department": "finance",
+      "shared_with": ["portfolio"],
+      "constraint_id": "project_budget_limit",
+      "source": "synthetic_template",
+      "approved": true,
+      "version": "1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "portfolio_budget",
+      "source_id": "portfolio",
+      "target_id": "project_budget",
+      "type": "USES_RESOURCE"
+    }
+  ]
+}

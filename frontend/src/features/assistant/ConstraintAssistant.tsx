@@ -58,9 +58,8 @@ function AssistantWorkspace({ client, organization }: Props) {
       </PageHeader>
       <p className="notice">
         Proposition → validation → accord des propriétaires → DRAFT →
-        publication ultérieure. Le workflow d’accord pour de nouvelles
-        contraintes n’existe pas encore : cette tranche reste en lecture seule,
-        pour tous les rôles.
+        publication ultérieure. La proposition ne lance aucun solveur et le
+        DRAFT ne devient publié qu’après une publication séparée.
       </p>
       {loaded.loading ? (
         <Skeleton label="Chargement des modèles publiés…" />
@@ -270,6 +269,8 @@ function ChatSession({
                     result={turn.result}
                     rejected={!!turn.rejected}
                     expert={mode === "expert"}
+                    client={client}
+                    organization={organization}
                   />
                 )}
                 {turn.result?.proposal && (
@@ -428,11 +429,49 @@ function ProposalCard({
   result,
   rejected,
   expert,
+  client,
+  organization,
 }: {
   result: FormulationResult;
   rejected: boolean;
   expert: boolean;
+  client: ApiClient;
+  organization: Organization;
 }) {
+  const [ownerApproved, setOwnerApproved] = useState(false);
+  const [draftId, setDraftId] = useState<string>();
+  const [actionError, setActionError] = useState<string>();
+  const [actionBusy, setActionBusy] = useState(false);
+  async function approveOwner() {
+    if (!result.proposal) return;
+    setActionBusy(true);
+    setActionError(undefined);
+    try {
+      await client.formulationApproveDraft(organization.id, {
+        proposal: result.proposal,
+      });
+      setOwnerApproved(true);
+    } catch (reason) {
+      setActionError(reason instanceof Error ? reason.message : "Accord refusé.");
+    } finally {
+      setActionBusy(false);
+    }
+  }
+  async function createDraft() {
+    if (!ownerApproved || !result.proposal) return;
+    setActionBusy(true);
+    setActionError(undefined);
+    try {
+      const created = await client.formulationCreateDraft(organization.id, {
+        proposal: result.proposal,
+      });
+      setDraftId(created.model_version_id);
+    } catch (reason) {
+      setActionError(reason instanceof Error ? reason.message : "Création du DRAFT refusée.");
+    } finally {
+      setActionBusy(false);
+    }
+  }
   return (
     <section
       className="formulation-proposal"
@@ -513,6 +552,39 @@ function ProposalCard({
           <li key={w}>{w}</li>
         ))}
       </ul>
+      {result.proposal?.operation === "ADD_HARD_BOUND" && !rejected && (
+        <section aria-label="Workflow humain de création du DRAFT">
+          <h4>Workflow humain séparé</h4>
+          <ErrorNotice message={actionError} />
+          {!ownerApproved && (
+            <button
+              type="button"
+              disabled={actionBusy || !["ADMIN", "BUILDER"].includes(organization.role)}
+              onClick={() => void approveOwner()}
+            >
+              Accorder cette proposition (propriétaire)
+            </button>
+          )}
+          {ownerApproved && !draftId && (
+            <button
+              type="button"
+              disabled={actionBusy || organization.role !== "APPROVER"}
+              onClick={() => void createDraft()}
+            >
+              Créer uniquement le modèle DRAFT
+            </button>
+          )}
+          {draftId && (
+            <p>
+              DRAFT créé :{" "}
+              <Link to={`/organizations/${organization.id}/models/${draftId}`}>
+                ouvrir la version DRAFT
+              </Link>
+              . Aucun modèle publié ni calcul lancé.
+            </p>
+          )}
+        </section>
+      )}
       {expert && (
         <JsonView title="Proposition et provenance contrôlées" value={result} />
       )}

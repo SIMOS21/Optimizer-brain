@@ -1,0 +1,36 @@
+{
+  "id": "care_fragment",
+  "organization_id": "synthetic_hospital",
+  "organization_version": "1",
+  "department_id": "care",
+  "department_version": "1",
+  "source": "synthetic_template",
+  "approved": true,
+  "version": "1",
+  "variables": [
+    {
+      "id": "shift_day",
+      "type": "BINARY",
+      "lb": "0",
+      "ub": "1",
+      "unit": "1",
+      "department": "care"
+    }
+  ],
+  "resource_uses": [
+    {
+      "id": "nurse_load",
+      "resource_id": "nurse_capacity",
+      "terms": [
+        {
+          "variable": "shift_day",
+          "coefficient": "8",
+          "coefficient_unit": "hour"
+        }
+      ],
+      "source": "synthetic_template",
+      "approved": true,
+      "version": "1"
+    }
+  ]
+}

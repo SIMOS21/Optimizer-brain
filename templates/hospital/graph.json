@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "organization": {
+    "id": "synthetic_hospital",
+    "name": "Hôpital synthétique",
+    "data_snapshot_id": "synthetic_hospital_v1",
+    "source": "synthetic_template",
+    "approved": true,
+    "version": "1"
+  },
+  "departments": [
+    {
+      "id": "care",
+      "name": "Soins",
+      "owner_id": "template_owner",
+      "source": "synthetic_template",
+      "approved": true,
+      "version": "1"
+    },
+    {
+      "id": "facilities",
+      "name": "Planning",
+      "owner_id": "template_owner",
+      "source": "synthetic_template",
+      "approved": true,
+      "version": "1"
+    }
+  ],
+  "resources": [
+    {
+      "id": "nurse_capacity",
+      "name": "Capacité infirmière",
+      "unit": "hour",
+      "capacity": {"parameter": "nurse_hours"},
+      "capacity_version": "1",
+      "owner_department": "facilities",
+      "shared_with": ["care"],
+      "constraint_id": "nurse_capacity_limit",
+      "source": "synthetic_template",
+      "approved": true,
+      "version": "1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "care_nurses",
+      "source_id": "care",
+      "target_id": "nurse_capacity",
+      "type": "USES_RESOURCE"
+    }
+  ]
+}

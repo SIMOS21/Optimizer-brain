@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 from dataclasses import replace
+from typing import Any
 
 from .models import Plan, Scenario, evaluate
 from .optimizer import solve
@@ -16,13 +17,15 @@ def main() -> None:
     s = Scenario.from_dict(raw['scenario'])
     baseline = Plan.from_dict(raw['baseline_plan'])
     baseline_metrics = evaluate(s, baseline)
+    if baseline_metrics is None:
+        raise RuntimeError("Le baseline ne peut pas etre evalue")
     if not baseline_metrics['feasible']:
         raise RuntimeError(f"Le baseline n'est pas realisable: {baseline_metrics['issues']}")
     print(f'OPTIMIZATION BRAIN — {s.name}')
     print('Baseline valide: profit', baseline_metrics['profit'], ' | livraisons', baseline_metrics['delivered_units'])
 
     best = solve(s)
-    if not best.plan:
+    if not best.plan or best.metrics is None:
         print('Aucun plan obtenu:', best.status, best.solver_message)
         return
     print('Plan optimise:', best.status, ' | profit', best.metrics['profit'], ' | livraisons', best.metrics['delivered_units'])
@@ -43,7 +46,7 @@ def main() -> None:
         ('+10 charge logistique', replace(s, logistics_capacity=s.logistics_capacity + 10)),
         ('Service >= 82 unites', replace(s, min_total_deliver=82)),
     ]
-    output = {'scenario': s.to_dict(), 'baseline': {'plan': baseline.to_dict(), 'metrics': baseline_metrics}, 'what_if': []}
+    output: dict[str, Any] = {'scenario': s.to_dict(), 'baseline': {'plan': baseline.to_dict(), 'metrics': baseline_metrics}, 'what_if': []}
     for name, other in changes:
         solution = solve(other)
         entry = {'name': name, **solution.to_dict()}

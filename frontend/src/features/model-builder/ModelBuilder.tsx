@@ -741,6 +741,7 @@ function MathWorkspace({
                 <ModelInspector
                   document={preview.document}
                   expert={mode === "expert"}
+                  client={client}
                 />
               </>
             )}
@@ -867,6 +868,7 @@ function MathWorkspace({
                 <ModelInspector
                   document={saved.document}
                   expert={mode === "expert"}
+                  client={client}
                 />
               </>
             )}

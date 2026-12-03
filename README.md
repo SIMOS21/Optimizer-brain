@@ -314,7 +314,7 @@ base PostgreSQL dédiée, sans purge de la démonstration :
 
 ```powershell
 python -m scripts.studio_e2e --env-file .local/e2e.env
-# Studio interactif E2E sur 5181, API sur 8002 ; arrêt par Ctrl+C
+# Studio interactif E2E sur 5182, API sur 8002 ; arrêt par Ctrl+C
 python -m scripts.studio_e2e --env-file .local/e2e.env --serve
 ```
 

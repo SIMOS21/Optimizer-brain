@@ -239,7 +239,7 @@ def list_scenarios(
     records = session.scalars(
         select(ScenarioVersion)
         .where(ScenarioVersion.organization_id == organization_id)
-        .order_by(ScenarioVersion.key, ScenarioVersion.version, ScenarioVersion.id)
+        .order_by(ScenarioVersion.created_at.desc(), ScenarioVersion.id.desc())
         .limit(limit)
         .offset(offset)
     )

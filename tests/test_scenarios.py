@@ -2,6 +2,7 @@
 
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
+import time
 
 import pytest
 from sqlalchemy import select, text
@@ -80,6 +81,19 @@ def test_identical_clone_preserves_reference_and_requires_publication(platform):
     assert after["document"] == scenario["document"] and after["model_state"] == "PUBLISHED"
     assert after["content_hash"] == scenario["content_hash"]
     assert create(p, request)["id"] == scenario["id"]
+
+
+def test_scenario_history_orders_newest_first_across_pages(platform):
+    p = platform
+    source = p.model()
+    first = create(p, {**body(p, source), "key": "first_clone"})
+    time.sleep(1.1)
+    second = create(p, {**body(p, source), "key": "second_clone"})
+
+    latest = p.request("GET", p.base + "/scenarios?limit=1").json()
+    previous = p.request("GET", p.base + "/scenarios?limit=1&offset=1").json()
+    assert latest["items"][0]["id"] == second["id"]
+    assert previous["items"][0]["id"] == first["id"]
 
 
 def test_scenario_permissions_isolation_and_revocation(platform):

@@ -6,6 +6,7 @@ import type {
   ModelArtifact,
   Organization,
   Schemas,
+  EpsilonExploreResponse,
 } from "../../api/types";
 import { canonical, decode, parsePrecise } from "../../api/validation";
 import { ErrorNotice, JsonView } from "../../shared/ui";
@@ -17,20 +18,114 @@ function scalar(value: Scalar | null) {
     ? `paramètre(${value.parameter})`
     : text(value);
 }
+
+function exactNumber(value: string | null): number | null {
+  if (!value) return null;
+  const parts = value.split("/");
+  const numerator = Number(parts[0]);
+  const denominator = parts[1] === undefined ? 1 : Number(parts[1]);
+  if (!Number.isFinite(numerator) || !Number.isFinite(denominator) || denominator === 0)
+    return null;
+  return numerator / denominator;
+}
+
+function ParetoCurve({ result }: { result: EpsilonExploreResponse }) {
+  const observations = result.points.flatMap((point) => {
+    if (point.pareto !== "PARETO") return [];
+    const x = exactNumber(point.primary_objective_value);
+    const y = exactNumber(point.constrained_objective_value);
+    return x === null || y === null ? [] : [{ x, y, epsilon: point.epsilon }];
+  });
+  if (!observations.length)
+    return <p>La frontière Pareto apparaîtra après des points vérifiés et comparables.</p>;
+  const minX = Math.min(...observations.map((point) => point.x));
+  const maxX = Math.max(...observations.map((point) => point.x));
+  const minY = Math.min(...observations.map((point) => point.y));
+  const maxY = Math.max(...observations.map((point) => point.y));
+  const scaleX = (value: number) => 28 + ((value - minX) / (maxX - minX || 1)) * 500;
+  const scaleY = (value: number) => 170 - ((value - minY) / (maxY - minY || 1)) * 132;
+  const ordered = [...observations].sort((a, b) => a.x - b.x);
+  return (
+    <figure>
+      <svg
+        viewBox="0 0 560 200"
+        role="img"
+        aria-label="Frontière Pareto vérifiée"
+      >
+        <line x1="28" y1="170" x2="528" y2="170" />
+        <line x1="28" y1="28" x2="28" y2="170" />
+        <polyline
+          points={ordered.map((point) => `${scaleX(point.x)},${scaleY(point.y)}`).join(" ")}
+        />
+        {ordered.map((point) => (
+          <circle
+            key={point.epsilon}
+            cx={scaleX(point.x)}
+            cy={scaleY(point.y)}
+            r="5"
+          >
+            <title>
+              epsilon {point.epsilon} · {result.primary_objective_id} {point.x} ·{" "}
+              {result.constrained_objective_id} {point.y}
+            </title>
+          </circle>
+        ))}
+      </svg>
+    </figure>
+  );
+}
 export function ModelInspector({
   document,
   expert = true,
+  client,
 }: {
   document: Composition;
   expert?: boolean;
+  client?: ApiClient;
 }) {
   const dsl = document.dsl;
+  const [primaryId, setPrimaryId] = useState(dsl.objectives[0]?.id ?? "");
+  const [constrainedId, setConstrainedId] = useState(dsl.objectives[1]?.id ?? "");
+  const [epsilonText, setEpsilonText] = useState("");
+  const [epsilonResult, setEpsilonResult] = useState<EpsilonExploreResponse>();
+  const [epsilonError, setEpsilonError] = useState<string>();
+  const [epsilonBusy, setEpsilonBusy] = useState(false);
+
+  async function exploreEpsilonConstraint() {
+    if (!client) return;
+    const epsilonValues = epsilonText
+      .split(",")
+      .map((value) => value.trim())
+      .filter(Boolean);
+    if (epsilonValues.length < 2) {
+      setEpsilonError("Saisissez au moins deux valeurs epsilon séparées par des virgules.");
+      return;
+    }
+    setEpsilonBusy(true);
+    setEpsilonError(undefined);
+    try {
+      const result = await client.epsilonConstraint({
+        model: dsl,
+        primary_objective_id: primaryId,
+        constrained_objective_id: constrainedId,
+        epsilon_values: epsilonValues,
+      });
+      setEpsilonResult(result);
+    } catch (reason) {
+      setEpsilonError(reason instanceof Error ? reason.message : "Exploration refusée.");
+    } finally {
+      setEpsilonBusy(false);
+    }
+  }
+
   return (
     <div className="model-inspector">
       <section className="panel">
         <div className="section-title">
           <h2>Formulation mathématique</h2>
-          <span className="badge">HARD · objectif unique</span>
+          <span className="badge">
+            HARD · {dsl.objectives.length === 1 ? "objectif unique" : `${dsl.objectives.length} objectifs`}
+          </span>
         </div>
         {dsl.objectives.map((objective) => (
           <div className="objective" key={objective.id}>
@@ -48,6 +143,92 @@ export function ModelInspector({
             </small>
           </div>
         ))}
+        {dsl.objectives.length >= 2 && client && (
+          <section className="panel" aria-label="Exploration epsilon-constraint">
+            <h2>Exploration epsilon-constraint</h2>
+            <p>
+              Chaque point est résolu puis vérifié indépendamment. Les points
+              Pareto sont filtrés uniquement à partir des objectifs observés.
+            </p>
+            <ErrorNotice message={epsilonError} />
+            <div className="form-grid">
+              <label>
+                Objectif principal
+                <select
+                  value={primaryId}
+                  onChange={(event) => setPrimaryId(event.target.value)}
+                >
+                  {dsl.objectives.map((objective) => (
+                    <option value={objective.id} key={objective.id}>
+                      {objective.id} · {objective.sense} · {objective.unit}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Objectif contraint
+                <select
+                  value={constrainedId}
+                  onChange={(event) => setConstrainedId(event.target.value)}
+                >
+                  {dsl.objectives
+                    .filter((objective) => objective.id !== primaryId)
+                    .map((objective) => (
+                      <option value={objective.id} key={objective.id}>
+                        {objective.id} · {objective.sense} · {objective.unit}
+                      </option>
+                    ))}
+                </select>
+              </label>
+              <label>
+                Valeurs epsilon séparées par des virgules
+                <input
+                  value={epsilonText}
+                  onChange={(event) => setEpsilonText(event.target.value)}
+                  placeholder="0, 2, 4, 6"
+                />
+              </label>
+            </div>
+            <button
+              type="button"
+              disabled={epsilonBusy || primaryId === constrainedId || !epsilonText.trim()}
+              onClick={() => void exploreEpsilonConstraint()}
+            >
+              {epsilonBusy ? "Résolution en cours…" : "Explorer les compromis"}
+            </button>
+            {epsilonResult && (
+              <>
+                <ParetoCurve result={epsilonResult} />
+                <div className="table-scroll" role="region" aria-label="Résultats Pareto">
+                  <table>
+                  <thead>
+                    <tr>
+                      <th>Epsilon</th>
+                      <th>Statut</th>
+                      <th>{epsilonResult.primary_objective_id}</th>
+                      <th>{epsilonResult.constrained_objective_id}</th>
+                      <th>Plan vérifié</th>
+                      <th>Frontière</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {epsilonResult.points.map((point) => (
+                      <tr key={point.epsilon}>
+                        <td>{point.epsilon}</td>
+                        <td>{point.public_status}</td>
+                        <td>{point.primary_objective_value ?? "Non disponible"}</td>
+                        <td>{point.constrained_objective_value ?? "Non disponible"}</td>
+                        <td>{point.verified_plan ? "Oui" : "Non"}</td>
+                        <td>{point.pareto}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  </table>
+                </div>
+              </>
+            )}
+          </section>
+        )}
         <h3>Contraintes compilées · {dsl.constraints.length}</h3>
         <div
           className="table-scroll"

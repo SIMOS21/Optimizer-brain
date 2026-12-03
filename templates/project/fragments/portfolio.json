@@ -1,0 +1,49 @@
+{
+  "id": "portfolio_fragment",
+  "organization_id": "synthetic_project",
+  "organization_version": "1",
+  "department_id": "portfolio",
+  "department_version": "1",
+  "source": "synthetic_template",
+  "approved": true,
+  "version": "1",
+  "variables": [
+    {
+      "id": "project_alpha",
+      "type": "BINARY",
+      "lb": "0",
+      "ub": "1",
+      "unit": "1",
+      "department": "portfolio"
+    },
+    {
+      "id": "project_beta",
+      "type": "BINARY",
+      "lb": "0",
+      "ub": "1",
+      "unit": "1",
+      "department": "portfolio"
+    }
+  ],
+  "resource_uses": [
+    {
+      "id": "budget_load",
+      "resource_id": "project_budget",
+      "terms": [
+        {
+          "variable": "project_alpha",
+          "coefficient": "4",
+          "coefficient_unit": "EUR"
+        },
+        {
+          "variable": "project_beta",
+          "coefficient": "3",
+          "coefficient_unit": "EUR"
+        }
+      ],
+      "source": "synthetic_template",
+      "approved": true,
+      "version": "1"
+    }
+  ]
+}

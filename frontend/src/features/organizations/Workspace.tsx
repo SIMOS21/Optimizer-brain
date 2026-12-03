@@ -10,7 +10,7 @@ import type {
 } from "../../api/types";
 import { useLoad } from "../../shared/async";
 import { Empty, ErrorNotice, JsonView, Status } from "../../shared/ui";
-import { Skeleton } from "../../shared/design-system";
+import { PageHeader, Skeleton } from "../../shared/design-system";
 import { Publish } from "../../shared/Publish";
 import { GraphEditor } from "../graph/GraphEditor";
 import { History } from "../history/History";
@@ -62,9 +62,20 @@ const ScenarioComparison = lazy(() =>
   })),
 );
 
+const SensitivityLab = lazy(() =>
+  import("../sensitivity/SensitivityLab").then((module) => ({
+    default: module.SensitivityLab,
+  })),
+);
+
 const GraphCanvas = lazy(() =>
   import("../graph/GraphCanvas").then((module) => ({
     default: module.GraphCanvas,
+  })),
+);
+const NvidiaGovernance = lazy(() =>
+  import("./NvidiaGovernance").then((module) => ({
+    default: module.NvidiaGovernance,
   })),
 );
 
@@ -473,7 +484,7 @@ function ModelPage({
               refresh();
             }}
           />
-          <ModelInspector document={record.document} />
+          <ModelInspector document={record.document} client={client} />
           <ConstraintDiagnostics
             client={client}
             org={organization.id}
@@ -739,6 +750,105 @@ function ScenariosRoute({
     </Suspense>
   );
 }
+
+function TemplateRoute({
+  client,
+  organization,
+}: {
+  client: ApiClient;
+  organization: Organization;
+}) {
+  const [suffix, setSuffix] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+  const navigate = useNavigate();
+  const loaded = useLoad(
+    () => client.templates(organization.id),
+    [client, organization.id],
+  );
+  if (loaded.loading) return <Skeleton label="Chargement des templates…" />;
+  if (!loaded.data) return <ErrorNotice message={loaded.error} />;
+  async function duplicate(templateId: string) {
+    if (!suffix.trim()) {
+      setError("Saisissez un suffixe de duplication.");
+      return;
+    }
+    setBusy(true);
+    setError(undefined);
+    try {
+      const created = await client.duplicateTemplate(
+        organization.id,
+        templateId,
+        suffix.trim(),
+      );
+      navigate(`/organizations/${organization.id}/models/${created.model_version_id}`);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Duplication refusée.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <main>
+      <PageHeader
+        eyebrow="PHASE 8 · INDUSTRIALISATION"
+        title="Catalogue de templates"
+      >
+        Dupliquez uniquement des modèles synthétiques versionnés. Le résultat reste
+        DRAFT jusqu’à une publication séparée.
+      </PageHeader>
+      <ErrorNotice message={error} />
+      <label>
+        Suffixe de la copie
+        <input
+          value={suffix}
+          onChange={(event) => setSuffix(event.target.value)}
+          placeholder="demo"
+        />
+      </label>
+      <section className="template-grid">
+        {loaded.data.items.map((template) => (
+          <article className="panel" key={template.id}>
+            <h2>{template.name}</h2>
+            <p>{template.sector} · données synthétiques</p>
+            <button
+              type="button"
+              disabled={
+                busy ||
+                !suffix.trim() ||
+                organization.role !== "ADMIN"
+              }
+              onClick={() => void duplicate(template.id)}
+            >
+              Dupliquer en DRAFT
+            </button>
+          </article>
+        ))}
+      </section>
+    </main>
+  );
+}
+
+function SensitivityRoute({
+  client,
+  organization,
+  userId,
+}: {
+  client: ApiClient;
+  organization: Organization;
+  userId: string;
+}) {
+  return (
+    <Suspense fallback={<Skeleton label="Chargement du Sensitivity Lab…" />}>
+      <SensitivityLab
+        client={client}
+        organization={organization}
+        userId={userId}
+      />
+    </Suspense>
+  );
+}
+
 function ExecutionRoute({
   client,
   organization,
@@ -903,9 +1013,38 @@ export function Workspace({
           }
         />
         <Route
+          path="nvidia"
+          element={
+            <Suspense
+              fallback={<Skeleton label="Chargement de la configuration NVIDIA…" />}
+            >
+              <NvidiaGovernance client={client} organization={organization} />
+            </Suspense>
+          }
+        />
+        <Route
           path="scenarios/:id?"
           element={
             <ScenariosRoute
+              client={client}
+              organization={organization}
+              userId={userId}
+            />
+          }
+        />
+        <Route
+          path="templates"
+          element={
+            <TemplateRoute
+              client={client}
+              organization={organization}
+            />
+          }
+        />
+        <Route
+          path="sensitivity"
+          element={
+            <SensitivityRoute
               client={client}
               organization={organization}
               userId={userId}

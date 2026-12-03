@@ -23,7 +23,7 @@ from sqlalchemy.engine import make_url
 ROOT = Path(__file__).resolve().parents[1]
 DATABASE = "optimizer_brain_e2e"
 API_PORT = 8002
-STUDIO_PORT = 5181
+STUDIO_PORT = 5182
 DIRECTORY = ROOT / ".local/e2e"
 ENV_KEYS = {"BRAIN_E2E_DATABASE_URL", "BRAIN_E2E_MIGRATION_DATABASE_URL", "BRAIN_E2E_PASSWORD"}
 

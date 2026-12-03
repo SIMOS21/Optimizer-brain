@@ -28,6 +28,7 @@ def _finite(value: float | None) -> float | None:
 
 class SolverOrchestrator:
     def __init__(self, adapter: SolverAdapter | None = None):
+        self._adapter_explicit = adapter is not None
         if adapter is None:
             from .highs import HighsAdapter
 
@@ -174,16 +175,23 @@ class SolverOrchestrator:
             return finish("INVALID_MODEL", str(exc))
         warnings.extend(f"{issue.path}: {issue.code}: {issue.message}" for issue in model.warnings)
         try:
-            support = self.adapter.supports(model)
+            selected = self.adapter
+            if settings.backend == "CP_SAT" and not self._adapter_explicit:
+                from .cpsat import CpSatAdapter
+
+                selected = CpSatAdapter()
+            capabilities = selected.get_capabilities()
+            support = selected.supports(model)
             if not support.supported:
                 return finish("INVALID_MODEL", "; ".join(support.issues))
-            raw = self.adapter.solve(model, settings)
+            raw = selected.solve(model, settings)
             if raw.termination_reason in ("unknown", "ambiguous", "limit"):
                 warnings.append(
                     "Terminaison inconnue, ambiguë ou limitée : aucune preuve d'optimalité"
                 )
             statuses: dict[str, Status] = {
                 "optimal": "OPTIMAL",
+                "feasible": "FEASIBLE",
                 "infeasible": "INFEASIBLE",
                 "unbounded": "UNBOUNDED",
                 "time_limit": "TIME_LIMIT",

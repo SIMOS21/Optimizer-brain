@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "model_id": "hospital_staffing",
+  "model_name": "Planification synthétique du personnel hospitalier",
+  "model_version": "1",
+  "scenario_id": "base",
+  "currency": "EUR",
+  "shared_parameters": {
+    "nurse_hours": {
+      "value": "40",
+      "unit": "hour",
+      "source": "synthetic_template",
+      "approved": true,
+      "version": "1"
+    }
+  },
+  "objective": {
+    "id": "coverage",
+    "owner_department": "care",
+    "sense": "MAX",
+    "terms": [
+      {
+        "variable": "shift_day",
+        "coefficient": "1",
+        "coefficient_unit": "1"
+      }
+    ],
+    "unit": "1",
+    "source": "synthetic_template",
+    "approved": true,
+    "version": "1"
+  },
+  "graph_file": "graph.json",
+  "fragment_files": [
+    "fragments/care.json",
+    "fragments/facilities.json"
+  ]
+}

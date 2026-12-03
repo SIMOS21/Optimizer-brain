@@ -44,7 +44,7 @@ def test_services_and_browser_never_inherit_migration_or_demo_credentials(monkey
     monkeypatch.setenv("RUNNER_PASSWORD_METADATA", "public-runner-metadata")
     env = runtime_environment(E2EConfig(RUNTIME, MIGRATION))
     assert env["BRAIN_DATABASE_URL"] == RUNTIME
-    assert env["STUDIO_BASE_URL"].endswith(":5181")
+    assert env["STUDIO_BASE_URL"].endswith(":5182")
     assert {key for key in env if key.startswith("BRAIN_")} == {"BRAIN_DATABASE_URL"}
     assert not any(
         "MIGRATION" in key or "PASSWORD" in key or "TEST_DATABASE" in key

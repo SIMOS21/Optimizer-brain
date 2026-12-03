@@ -304,10 +304,12 @@ def prepare_model(
     body: ModelCreate,
     *,
     allow_draft_graph: bool = False,
+    allow_approver: bool = False,
     lock: bool = False,
 ) -> tuple[Tenant, GraphSnapshot, Composition]:
     """Shared read-only gate for preview and creation; never solves or persists."""
-    scope = tenant(session, user, organization_id, roles=("ADMIN", "BUILDER"), lock=lock)
+    roles = ("ADMIN", "BUILDER", "APPROVER") if allow_approver else ("ADMIN", "BUILDER")
+    scope = tenant(session, user, organization_id, roles=roles, lock=lock)
     graph = get_graph(session, organization_id, body.graph_snapshot_id)
     composition = compose_organization_model(body.model)
     if (
@@ -338,9 +340,16 @@ def create_model(
     body: ModelCreate,
     *,
     allow_draft_graph: bool = False,
+    allow_approver: bool = False,
 ) -> ModelVersion:
     scope, graph, composition = prepare_model(
-        session, user, organization_id, body, allow_draft_graph=allow_draft_graph, lock=True
+        session,
+        user,
+        organization_id,
+        body,
+        allow_draft_graph=allow_draft_graph,
+        allow_approver=allow_approver,
+        lock=True,
     )
     payload = canonical_json(composition.to_dict())
     existing = session.scalar(

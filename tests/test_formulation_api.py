@@ -1,10 +1,17 @@
 """Real PostgreSQL boundaries: provenance, quotas and ownership remain server authority."""
 
 import json
+from copy import deepcopy
 from dataclasses import replace
+from concurrent.futures import ThreadPoolExecutor
 import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
+from brain.organization.composition import canonical_json, checksum
 from brain.llm_gateway.provider import NvidiaSettings, GatewayError
-from tests.conftest_platform import platform_fixture, postgres_urls_fixture  # noqa: F401
+from brain.platform.api import create_app
+from tests.conftest_platform import PASSWORD, platform_fixture, postgres_urls_fixture  # noqa: F401
 
 
 class FakeFormulator:
@@ -38,11 +45,33 @@ def prepare(p, message="La production du produit A ne doit pas dépasser 30 unit
     model = p.model()
     m = p.request("GET", p.base + f"/model-versions/{model}").json()
     p.app.state.nvidia_settings = NvidiaSettings(
-        enabled=True,
         api_key="synthetic-no-network",
-        organizations=frozenset((p.organization_id,)),
-        public_model_hashes=frozenset((m["content_hash"],)),
     )
+    policy = p.request(
+        "PUT",
+        p.base + "/nvidia/policy",
+        role="admin",
+        json={
+            "enabled": True,
+            "model": p.app.state.nvidia_settings.model,
+            "calls_per_hour": 20,
+            "max_tokens": 512,
+            "consent_version": "1",
+        },
+    )
+    assert policy.status_code == 200, policy.text
+    export = p.request(
+        "POST",
+        p.base + "/nvidia/exports",
+        role="admin",
+        json={
+            "artifact_type": "MODEL",
+            "artifact_id": model,
+            "content_hash": m["content_hash"],
+            "purpose": "FORMULATION",
+        },
+    )
+    assert export.status_code == 201, export.text
     p.app.state.formulation_provider = FakeFormulator()
     body = {
         "model_version_id": model,
@@ -89,19 +118,219 @@ def test_proposals_read_only_for_all_roles_and_no_solver(platform, monkeypatch):
         assert not report["proposal"]["constraint"]["approved"]
         assert report["proposal"]["owner_department"] == "sales"
     assert p.request("GET", p.base + f"/model-versions/{model}").json() == m
-    assert (
-        p.request(
-            "POST",
-            p.base + "/model-versions",
-            role="viewer",
-            json={
-                "graph_snapshot_id": m["graph_snapshot_id"],
-                "model": m["document"]["organization_model"],
-            },
-        ).status_code
-        == 403
-    )
+    for role in ("approver", "viewer"):
+        assert (
+            p.request(
+                "POST",
+                p.base + "/model-versions",
+                role=role,
+                json={
+                    "graph_snapshot_id": m["graph_snapshot_id"],
+                    "model": m["document"]["organization_model"],
+                },
+            ).status_code
+            == 403
+        )
     assert p.request("POST", p.base + "/constraint-assistant/publish", json={}).status_code == 404
+
+
+def test_owner_approval_then_approver_can_create_only_draft(platform):
+    p = platform
+    model, m, body = prepare(p)
+    report = generate(p, body, role="builder")
+    assert report.status_code == 200, report.text
+    proposal = report.json()["proposal"]
+    assert proposal is not None
+
+    denied_owner = p.request(
+        "POST",
+        p.base + "/constraint-assistant/proposals/approve",
+        role="viewer",
+        json={"proposal": proposal},
+    )
+    assert denied_owner.status_code == 403, denied_owner.text
+
+    owner = p.request(
+        "POST",
+        p.base + "/constraint-assistant/proposals/approve",
+        role="builder",
+        json={"proposal": proposal},
+    )
+    assert owner.status_code == 200, owner.text
+    assert owner.json()["approved"] is True
+
+    refused_approver = p.request(
+        "POST",
+        p.base + "/constraint-assistant/proposals/create-draft",
+        role="builder",
+        json={"proposal": proposal},
+    )
+    assert refused_approver.status_code == 403
+
+    draft = p.request(
+        "POST",
+        p.base + "/constraint-assistant/proposals/create-draft",
+        role="approver",
+        json={"proposal": proposal},
+    )
+    assert draft.status_code == 201, draft.text
+    draft_model = p.request(
+        "GET",
+        p.base + f"/model-versions/{draft.json()['model_version_id']}",
+    )
+    assert draft_model.status_code == 200
+    assert draft_model.json()["state"] == "DRAFT"
+    assert draft_model.json()["document"]["dsl"]["constraints"]
+    assert draft_model.json()["id"] != model
+
+
+def test_unrecorded_and_changed_proposals_cannot_be_approved_or_created(platform):
+    p = platform
+    _, _, body = prepare(p)
+    proposal = generate(p, body, role="builder").json()["proposal"]
+    assert proposal is not None
+
+    forged = deepcopy(proposal)
+    forged["constraint"]["rhs"] = 999
+    unsigned = deepcopy(forged)
+    unsigned.pop("proposal_hash")
+    forged["proposal_hash"] = checksum(canonical_json(unsigned))
+    approval = p.request(
+        "POST",
+        p.base + "/constraint-assistant/proposals/approve",
+        role="builder",
+        json={"proposal": forged},
+    )
+    assert approval.status_code == 409
+
+    owner = p.request(
+        "POST",
+        p.base + "/constraint-assistant/proposals/approve",
+        role="builder",
+        json={"proposal": proposal},
+    )
+    assert owner.status_code == 200, owner.text
+    changed_after_approval = deepcopy(proposal)
+    changed_after_approval["constraint"]["rhs"] = 999
+    refused = p.request(
+        "POST",
+        p.base + "/constraint-assistant/proposals/create-draft",
+        role="approver",
+        json={"proposal": changed_after_approval},
+    )
+    assert refused.status_code == 409
+    for path in (
+        p.base + "/constraint-assistant/proposals/approve",
+        p.base + "/constraint-assistant/proposals/create-draft",
+    ):
+        response = p.request(
+            "POST",
+            path,
+            role="outsider",
+            json={"proposal": proposal},
+        )
+        assert response.status_code == 404
+
+
+def test_persisted_proposal_is_tenant_scoped_append_only_and_structured(platform):
+    p = platform
+    message = "La production synthétique de A ne doit pas dépasser 27 unités."
+    _, _, body = prepare(p, message)
+    proposal = generate(p, body, role="builder").json()["proposal"]
+    assert proposal is not None
+    with p.admin_engine.connect() as connection:
+        payload = connection.scalar(
+            text(
+                "SELECT payload FROM constraint_assistant_proposals "
+                "WHERE organization_id=:org AND proposal_hash=:hash"
+            ),
+            {"org": p.organization_id, "hash": proposal["proposal_hash"]},
+        )
+        assert payload is not None and message not in payload
+        if p.admin_engine.dialect.name == "postgresql":
+            protected = connection.execute(
+                text(
+                    "SELECT relrowsecurity, relforcerowsecurity FROM pg_class "
+                    "WHERE oid='constraint_assistant_proposals'::regclass"
+                )
+            ).one()
+            assert protected == (True, True)
+    with pytest.raises(DBAPIError):
+        with p.admin_engine.begin() as connection:
+            connection.execute(
+                text(
+                    "UPDATE constraint_assistant_proposals SET payload=payload "
+                    "WHERE organization_id=:org AND proposal_hash=:hash"
+                ),
+                {"org": p.organization_id, "hash": proposal["proposal_hash"]},
+            )
+
+
+def test_proposal_and_owner_approval_survive_api_restart_and_replay_is_rejected(platform):
+    p = platform
+    _, _, body = prepare(p)
+    proposal = generate(p, body, role="builder").json()["proposal"]
+    assert proposal is not None
+    approval_path = p.base + "/constraint-assistant/proposals/approve"
+    approved = p.request(
+        "POST", approval_path, role="builder", json={"proposal": proposal}
+    )
+    assert approved.status_code == 200, approved.text
+    repeated = p.request(
+        "POST", approval_path, role="builder", json={"proposal": proposal}
+    )
+    assert repeated.status_code == 200, repeated.text
+
+    restarted = create_app(
+        p.app.state.settings,
+        nvidia_settings=p.app.state.nvidia_settings,
+    )
+    with TestClient(restarted) as client:
+        login = client.post(
+            "/api/v1/auth/login",
+            json={"username": "test_approver", "password": PASSWORD},
+        )
+        assert login.status_code == 200, login.text
+        headers = {"Authorization": "Bearer " + login.json()["access_token"]}
+        endpoint = p.base + "/constraint-assistant/proposals/create-draft"
+        created = client.post(endpoint, headers=headers, json={"proposal": proposal})
+        assert created.status_code == 201, created.text
+        model_id = created.json()["model_version_id"]
+        replay = client.post(endpoint, headers=headers, json={"proposal": proposal})
+        assert replay.status_code == 409
+        model = client.get(
+            p.base + f"/model-versions/{model_id}", headers=headers
+        )
+        assert model.status_code == 200
+        assert model.json()["state"] == "DRAFT"
+
+
+def test_concurrent_approver_requests_consume_proposal_once(platform):
+    p = platform
+    if p.admin_engine.dialect.name != "postgresql":
+        pytest.skip("Le verrou d'organisation de concurrence exige PostgreSQL")
+    _, _, body = prepare(p)
+    proposal = generate(p, body, role="builder").json()["proposal"]
+    assert proposal is not None
+    approved = p.request(
+        "POST",
+        p.base + "/constraint-assistant/proposals/approve",
+        role="builder",
+        json={"proposal": proposal},
+    )
+    assert approved.status_code == 200, approved.text
+
+    def create():
+        return p.request(
+            "POST",
+            p.base + "/constraint-assistant/proposals/create-draft",
+            role="approver",
+            json={"proposal": proposal},
+        ).status_code
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        statuses = list(pool.map(lambda _: create(), range(2)))
+    assert sorted(statuses) == [201, 409]
 
 
 def test_clarification_no_bill_or_assumed_amount(platform):
@@ -117,12 +346,34 @@ def test_clarification_no_bill_or_assumed_amount(platform):
 def test_disabled_missing_key_or_private_source_no_outbound(platform, mode):
     p = platform
     _, _, body = prepare(p)
-    overrides = {
-        "disabled": {"enabled": False},
-        "no_key": {"api_key": ""},
-        "private": {"public_model_hashes": frozenset()},
-    }
-    p.app.state.nvidia_settings = replace(p.app.state.nvidia_settings, **overrides[mode])
+    if mode == "disabled":
+        response = p.request(
+            "PUT",
+            p.base + "/nvidia/policy",
+            role="admin",
+            json={
+                "enabled": False,
+                "model": p.app.state.nvidia_settings.model,
+                "calls_per_hour": 20,
+                "max_tokens": 512,
+                "consent_version": "1",
+            },
+        )
+        assert response.status_code == 200
+    elif mode == "no_key":
+        p.app.state.nvidia_settings = replace(
+            p.app.state.nvidia_settings,
+            api_key="",
+        )
+    else:
+        exports = p.request("GET", p.base + "/nvidia/exports", role="admin").json()["items"]
+        assert exports
+        revoke = p.request(
+            "POST",
+            p.base + f"/nvidia/exports/{exports[0]['id']}/revoke",
+            role="admin",
+        )
+        assert revoke.status_code == 200
     r = generate(p, body)
     assert r.status_code == (403 if mode == "private" else 503)
     assert not p.app.state.formulation_provider.contexts
@@ -190,7 +441,19 @@ def test_late_revocation_never_returns_a_proposal(platform, target):
 def test_provider_errors_use_persistent_shared_quota(platform, code, status):
     p = platform
     _, _, body = prepare(p)
-    p.app.state.nvidia_settings = replace(p.app.state.nvidia_settings, calls_per_hour=1)
+    policy = p.request(
+        "PUT",
+        p.base + "/nvidia/policy",
+        role="admin",
+        json={
+            "enabled": True,
+            "model": p.app.state.nvidia_settings.model,
+            "calls_per_hour": 1,
+            "max_tokens": 512,
+            "consent_version": "1",
+        },
+    )
+    assert policy.status_code == 200
     p.app.state.formulation_provider = FakeFormulator(error=GatewayError(code, status))
     assert generate(p, body).status_code == status
     p.app.state.formulation_provider = FakeFormulator()

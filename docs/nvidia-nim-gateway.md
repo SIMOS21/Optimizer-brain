@@ -28,9 +28,7 @@ Variables serveur :
 | `NVIDIA_BASE_URL` | `https://integrate.api.nvidia.com/v1`, seul hôte accepté |
 | `NVIDIA_TIMEOUT` | 20 secondes, de 1 à 60, timeout réseau + contrôle entre lectures |
 | `NVIDIA_MAX_TOKENS` | 512, de 64 à 1024 ; sortie tronquée refusée |
-| `NVIDIA_ALLOWED_ORGANIZATIONS` | IDs d’organisations, séparés par virgules |
-| `NVIDIA_PUBLIC_MODEL_HASHES` | `content_hash` des modèles dont le caractère public/synthétique est autorisé, séparés par virgules |
-| `NVIDIA_CALLS_PER_HOUR` | 20 appels par heure/organisation, de 1 à 100 |
+| `NVIDIA_CALLS_PER_HOUR` | Valeur backend historique, remplacée par la politique PostgreSQL par organisation |
 
 Utiliser le `content_hash` complet des modèles publiés retourné par l’API, pas le
 `model_hash` mathématique. Les deux modèles doivent figurer dans la liste pour

@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/v1/models/epsilon-constraint": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Epsilon Constraint */
+        post: operations["epsilon_constraint_api_v1_models_epsilon_constraint_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/{organization_id}/data/csv-preview": {
         parameters: {
             query?: never;
@@ -193,6 +210,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organizations/{organization_id}/constraint-assistant/proposals/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Formulation Owner Approve */
+        post: operations["formulation_owner_approve_api_v1_organizations__organization_id__constraint_assistant_proposals_approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{organization_id}/constraint-assistant/proposals/create-draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Formulation Create Draft */
+        post: operations["formulation_create_draft_api_v1_organizations__organization_id__constraint_assistant_proposals_create_draft_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{organization_id}/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Template Catalog */
+        get: operations["template_catalog_api_v1_organizations__organization_id__templates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{organization_id}/templates/{template_id}/duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Template Duplicate */
+        post: operations["template_duplicate_api_v1_organizations__organization_id__templates__template_id__duplicate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/{organization_id}/assistant/preview": {
         parameters: {
             query?: never;
@@ -307,6 +392,59 @@ export interface paths {
         get: operations["organization_get_api_v1_organizations__organization_id__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{organization_id}/nvidia/policy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Nvidia Policy Get */
+        get: operations["nvidia_policy_get_api_v1_organizations__organization_id__nvidia_policy_get"];
+        /** Nvidia Policy Put */
+        put: operations["nvidia_policy_put_api_v1_organizations__organization_id__nvidia_policy_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{organization_id}/nvidia/exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Nvidia Exports */
+        get: operations["nvidia_exports_api_v1_organizations__organization_id__nvidia_exports_get"];
+        put?: never;
+        /** Nvidia Export Grant */
+        post: operations["nvidia_export_grant_api_v1_organizations__organization_id__nvidia_exports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{organization_id}/nvidia/exports/{identity}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Nvidia Export Revoke */
+        post: operations["nvidia_export_revoke_api_v1_organizations__organization_id__nvidia_exports__identity__revoke_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -634,6 +772,58 @@ export interface paths {
         get: operations["scenario_comparison_api_v1_organizations__organization_id__scenario_comparisons_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{organization_id}/sensitivity-studies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sensitivity Study List */
+        get: operations["sensitivity_study_list_api_v1_organizations__organization_id__sensitivity_studies_get"];
+        put?: never;
+        /** Sensitivity Study Create */
+        post: operations["sensitivity_study_create_api_v1_organizations__organization_id__sensitivity_studies_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{organization_id}/sensitivity-studies/{identity}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sensitivity Study Get */
+        get: operations["sensitivity_study_get_api_v1_organizations__organization_id__sensitivity_studies__identity__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{organization_id}/sensitivity-studies/{identity}/execute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sensitivity Study Execute */
+        post: operations["sensitivity_study_execute_api_v1_organizations__organization_id__sensitivity_studies__identity__execute_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1349,7 +1539,7 @@ export interface components {
         /** CompositionDocument */
         CompositionDocument: {
             organization_model: components["schemas"]["OrganizationModel-Output"];
-            dsl: components["schemas"]["ModelDSL"];
+            dsl: components["schemas"]["ModelDSL-Output"];
             /** Ir */
             ir: {
                 [key: string]: components["schemas"]["JsonValue"];
@@ -1522,7 +1712,49 @@ export interface components {
             tolerance: string;
         };
         /** ConstraintProposal */
-        ConstraintProposal: {
+        "ConstraintProposal-Input": {
+            /**
+             * Schema Version
+             * @default 7B.1
+             * @constant
+             */
+            schema_version: "7B.1";
+            /**
+             * Operation
+             * @enum {string}
+             */
+            operation: "ADD_HARD_BOUND" | "ADD_HARD_RESOURCE_LIMIT";
+            /** Model Version Id */
+            model_version_id: string;
+            /** Model Version */
+            model_version: string;
+            /** Source Content Hash */
+            source_content_hash: string;
+            /** Source Ir Hash */
+            source_ir_hash: string;
+            /** Data Snapshot Id */
+            data_snapshot_id: string;
+            /** Owner Department */
+            owner_department: string;
+            /** Requested By */
+            requested_by: string;
+            constraint: components["schemas"]["Constraint-Input"];
+            /** Variable Ids */
+            variable_ids: string[];
+            /** Parameters */
+            parameters: components["schemas"]["ParameterEvidence"][];
+            literal: components["schemas"]["LiteralEvidence"] | null;
+            /** Proposal Hash */
+            proposal_hash: string;
+            /**
+             * State
+             * @default PROPOSED_READ_ONLY
+             * @constant
+             */
+            state: "PROPOSED_READ_ONLY";
+        };
+        /** ConstraintProposal */
+        "ConstraintProposal-Output": {
             /**
              * Schema Version
              * @default 7B.1
@@ -2237,6 +2469,40 @@ export interface components {
             model_content_hash: string;
             report: components["schemas"]["DiagnosticsReport"];
         };
+        /** DraftApprovalRequest */
+        DraftApprovalRequest: {
+            proposal: components["schemas"]["ConstraintProposal-Input"];
+        };
+        /** DraftApprovalResponse */
+        DraftApprovalResponse: {
+            /** Proposal Hash */
+            proposal_hash: string;
+            /** Owner User Id */
+            owner_user_id: string;
+            /**
+             * Approved
+             * @constant
+             */
+            approved: true;
+        };
+        /** DraftCreationResponse */
+        DraftCreationResponse: {
+            /** Proposal Hash */
+            proposal_hash: string;
+            /** Model Version Id */
+            model_version_id: string;
+            /**
+             * Model State
+             * @constant
+             */
+            model_state: "DRAFT";
+            /**
+             * Published
+             * @default false
+             * @constant
+             */
+            published: false;
+        };
         /** EdgeForm */
         EdgeForm: {
             /**
@@ -2270,6 +2536,38 @@ export interface components {
             kind: "variable" | "rule" | "use" | "objective";
             /** Id */
             id: string;
+        };
+        /** EpsilonExploreRequest */
+        EpsilonExploreRequest: {
+            model: components["schemas"]["ModelDSL-Input"];
+            /** Primary Objective Id */
+            primary_objective_id: string;
+            /** Constrained Objective Id */
+            constrained_objective_id: string;
+            /** Epsilon Values */
+            epsilon_values: (string | number)[];
+            settings?: components["schemas"]["SolveSettings-Input"];
+        };
+        /** EpsilonExploreResponse */
+        EpsilonExploreResponse: {
+            /** Primary Objective Id */
+            primary_objective_id: string;
+            /** Constrained Objective Id */
+            constrained_objective_id: string;
+            /**
+             * Primary Sense
+             * @enum {string}
+             */
+            primary_sense: "MAX" | "MIN";
+            /**
+             * Constrained Sense
+             * @enum {string}
+             */
+            constrained_sense: "MAX" | "MIN";
+            /** Points */
+            points: components["schemas"]["MultiobjectivePoint"][];
+            /** Pareto Points */
+            pareto_points: number[];
         };
         /** ExpectedPolicy */
         ExpectedPolicy: {
@@ -2579,7 +2877,7 @@ export interface components {
             status: "PROPOSAL" | "CLARIFICATION_REQUIRED" | "REJECTED";
             /** Provider Model */
             provider_model: string;
-            proposal?: components["schemas"]["ConstraintProposal"] | null;
+            proposal?: components["schemas"]["ConstraintProposal-Output"] | null;
             /** Expression */
             expression?: string | null;
             before?: components["schemas"]["Constraint-Output"] | null;
@@ -3009,7 +3307,43 @@ export interface components {
             model: components["schemas"]["OrganizationModel-Input"];
         };
         /** ModelDSL */
-        ModelDSL: {
+        "ModelDSL-Input": {
+            /**
+             * Schema Version
+             * @constant
+             */
+            schema_version: "1.0";
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Model Version */
+            model_version: string;
+            /** Data Snapshot Id */
+            data_snapshot_id: string;
+            /** Scenario Id */
+            scenario_id: string;
+            /** Currency */
+            currency?: ("EUR" | "MAD" | "USD") | null;
+            /** Dimensions */
+            dimensions?: {
+                [key: string]: string[];
+            };
+            /** Departments */
+            departments: components["schemas"]["Department"][];
+            /** Parameters */
+            parameters: {
+                [key: string]: components["schemas"]["Parameter-Input"];
+            };
+            /** Variables */
+            variables: components["schemas"]["Variable-Input"][];
+            /** Constraints */
+            constraints: components["schemas"]["Constraint-Input"][];
+            /** Objectives */
+            objectives: components["schemas"]["Objective-Input"][];
+        };
+        /** ModelDSL */
+        "ModelDSL-Output": {
             /**
              * Schema Version
              * @constant
@@ -3061,6 +3395,124 @@ export interface components {
              */
             validation_scope: "COMPILED_NOT_SOLVED";
             document: components["schemas"]["CompositionDocument"];
+        };
+        /** MultiobjectivePoint */
+        MultiobjectivePoint: {
+            /** Epsilon */
+            epsilon: string;
+            /** Status */
+            status: string;
+            /** Public Status */
+            public_status: string;
+            /** Verified Plan */
+            verified_plan: boolean;
+            /** Decisions */
+            decisions: {
+                [key: string]: string;
+            } | null;
+            /** Primary Objective Id */
+            primary_objective_id: string;
+            /** Primary Objective Value */
+            primary_objective_value: string | null;
+            /** Constrained Objective Id */
+            constrained_objective_id: string;
+            /** Constrained Objective Value */
+            constrained_objective_value: string | null;
+            /**
+             * Pareto
+             * @enum {string}
+             */
+            pareto: "UNCOMPARABLE" | "PARETO" | "DOMINATED";
+            /** Run Id */
+            run_id: string;
+            /** Warnings */
+            warnings: string[];
+        };
+        /** NvidiaArtifactExportGrant */
+        NvidiaArtifactExportGrant: {
+            /** Artifact Type */
+            artifact_type: string;
+            /** Artifact Id */
+            artifact_id: string;
+            /** Content Hash */
+            content_hash: string;
+            /** Purpose */
+            purpose: string;
+        };
+        /** NvidiaArtifactExportResponse */
+        NvidiaArtifactExportResponse: {
+            /** Id */
+            id: string;
+            /** Organization Id */
+            organization_id: string;
+            /** Artifact Type */
+            artifact_type: string;
+            /** Artifact Id */
+            artifact_id: string;
+            /** Content Hash */
+            content_hash: string;
+            /** Purpose */
+            purpose: string;
+            /** Granted By */
+            granted_by: string;
+            /** Granted At */
+            granted_at: number;
+            /** Revoked By */
+            revoked_by: string | null;
+            /** Revoked At */
+            revoked_at: number | null;
+            /** Active */
+            active: boolean;
+        };
+        /** NvidiaPolicyResponse */
+        NvidiaPolicyResponse: {
+            /** Organization Id */
+            organization_id: string;
+            /** Enabled */
+            enabled: boolean;
+            /** Model */
+            model: string;
+            /** Calls Per Hour */
+            calls_per_hour: number;
+            /** Max Tokens */
+            max_tokens: number;
+            /** Consent Version */
+            consent_version: string;
+            /** Revision */
+            revision: number;
+            /** Updated By */
+            updated_by: string;
+            /** Updated At */
+            updated_at: number;
+            /** Configured */
+            configured: boolean;
+            /** Has Api Key */
+            has_api_key: boolean;
+        };
+        /** NvidiaPolicyUpdate */
+        NvidiaPolicyUpdate: {
+            /** Enabled */
+            enabled: boolean;
+            /**
+             * Model
+             * @default nvidia/nemotron-3.5-lightning-30b-a3b
+             */
+            model: string;
+            /**
+             * Calls Per Hour
+             * @default 20
+             */
+            calls_per_hour: number;
+            /**
+             * Max Tokens
+             * @default 512
+             */
+            max_tokens: number;
+            /**
+             * Consent Version
+             * @default 1
+             */
+            consent_version: string;
         };
         /** Objective */
         "Objective-Input": {
@@ -3380,6 +3832,15 @@ export interface components {
             /** Offset */
             offset: number;
         };
+        /** Page[NvidiaArtifactExportResponse] */
+        Page_NvidiaArtifactExportResponse_: {
+            /** Items */
+            items: components["schemas"]["NvidiaArtifactExportResponse"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+        };
         /** Page[OptimizationJobResponse] */
         Page_OptimizationJobResponse_: {
             /** Items */
@@ -3402,6 +3863,15 @@ export interface components {
         Page_ScenarioResponse_: {
             /** Items */
             items: components["schemas"]["ScenarioResponse"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+        };
+        /** Page[SensitivityStudyResponse] */
+        Page_SensitivityStudyResponse_: {
+            /** Items */
+            items: components["schemas"]["SensitivityStudyResponse"][];
             /** Limit */
             limit: number;
             /** Offset */
@@ -3918,6 +4388,101 @@ export interface components {
             /** Document */
             document: components["schemas"]["ScenarioDocument"] | components["schemas"]["ControlledScenarioDocument"];
         };
+        /** SensitivityPointResponse */
+        SensitivityPointResponse: {
+            /** Index */
+            index: number;
+            /** Value */
+            value: string;
+            /** Unit */
+            unit: string;
+            /** Scenario Id */
+            scenario_id: string;
+            /** Model Version Id */
+            model_version_id: string;
+            /** Graph Snapshot Id */
+            graph_snapshot_id: string;
+            /**
+             * Graph State
+             * @enum {string}
+             */
+            graph_state: "DRAFT" | "PUBLISHED";
+            /**
+             * Model State
+             * @enum {string}
+             */
+            model_state: "DRAFT" | "PUBLISHED";
+            /** Job Id */
+            job_id: string | null;
+            /** Job State */
+            job_state: ("QUEUED" | "RUNNING" | "SUCCEEDED" | "FAILED" | "CANCELLED") | null;
+            /** Job Error */
+            job_error: string | null;
+            /** Solver Status */
+            solver_status: string | null;
+            /** Run Id */
+            run_id: string | null;
+            comparison: components["schemas"]["ComparisonReport"] | null;
+            diagnostics: components["schemas"]["DiagnosticsReport"] | null;
+        };
+        /** SensitivityStudyCreate */
+        SensitivityStudyCreate: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Reason */
+            reason: string;
+            /** Source Model Version Id */
+            source_model_version_id: string;
+            /** Expected Source Content Hash */
+            expected_source_content_hash: string;
+            /** Baseline Run Id */
+            baseline_run_id: string;
+            /** Policy Version Id */
+            policy_version_id: string;
+            /** Expected Policy Content Hash */
+            expected_policy_content_hash: string;
+            /** Rule Id */
+            rule_id: string;
+            /** Values */
+            values: (string | number)[];
+        };
+        /** SensitivityStudyExecute */
+        SensitivityStudyExecute: {
+            settings?: components["schemas"]["SolveSettings-Input"];
+        };
+        /** SensitivityStudyResponse */
+        SensitivityStudyResponse: {
+            /** Id */
+            id: string;
+            /** Organization Id */
+            organization_id: string;
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Reason */
+            reason: string;
+            /** Created By */
+            created_by: string;
+            /** Created At */
+            created_at: number;
+            /** Content Hash */
+            content_hash: string;
+            /** Source Model Version Id */
+            source_model_version_id: string;
+            /** Baseline Run Id */
+            baseline_run_id: string;
+            /** Policy Version Id */
+            policy_version_id: string;
+            /** Rule Id */
+            rule_id: string;
+            /** Unit */
+            unit: string;
+            /** Points */
+            points: components["schemas"]["SensitivityPointResponse"][];
+        };
         /** SolveSettings */
         "SolveSettings-Input": {
             /**
@@ -3937,6 +4502,12 @@ export interface components {
             presolve: boolean;
             /** Node Limit */
             node_limit?: number | null;
+            /**
+             * Backend
+             * @default AUTO
+             * @enum {string}
+             */
+            backend: "AUTO" | "HIGHS" | "CP_SAT";
             verification?: components["schemas"]["VerificationSettings-Input"];
         };
         /** SolveSettings */
@@ -3958,6 +4529,12 @@ export interface components {
             presolve: boolean;
             /** Node Limit */
             node_limit?: number | null;
+            /**
+             * Backend
+             * @default AUTO
+             * @enum {string}
+             */
+            backend: "AUTO" | "HIGHS" | "CP_SAT";
             verification?: components["schemas"]["VerificationSettings-Output"];
         };
         /** StructureBuffers */
@@ -4064,6 +4641,49 @@ export interface components {
              */
             source: string;
             buffers?: components["schemas"]["StructureBuffers"];
+        };
+        /** TemplateCatalogResponse */
+        TemplateCatalogResponse: {
+            /** Items */
+            items: components["schemas"]["TemplateSummary"][];
+        };
+        /** TemplateDuplicateRequest */
+        TemplateDuplicateRequest: {
+            /** Key Suffix */
+            key_suffix: string;
+        };
+        /** TemplateDuplicateResponse */
+        TemplateDuplicateResponse: {
+            /** Template Id */
+            template_id: string;
+            /** Graph Snapshot Id */
+            graph_snapshot_id: string;
+            /** Model Version Id */
+            model_version_id: string;
+            /**
+             * Model State
+             * @constant
+             */
+            model_state: "DRAFT";
+        };
+        /** TemplateSummary */
+        TemplateSummary: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Sector
+             * @enum {string}
+             */
+            sector: "industry" | "university" | "hospital" | "project";
+            /**
+             * Synthetic
+             * @constant
+             */
+            synthetic: true;
+            /** Path */
+            path: string;
         };
         /** Term */
         "Term-Input": {
@@ -4367,6 +4987,39 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    epsilon_constraint_api_v1_models_epsilon_constraint_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EpsilonExploreRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EpsilonExploreResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     data_csv_preview_api_v1_organizations__organization_id__data_csv_preview_post: {
         parameters: {
             query?: never;
@@ -4811,6 +5464,143 @@ export interface operations {
             };
         };
     };
+    formulation_owner_approve_api_v1_organizations__organization_id__constraint_assistant_proposals_approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftApprovalRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftApprovalResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    formulation_create_draft_api_v1_organizations__organization_id__constraint_assistant_proposals_create_draft_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftApprovalRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftCreationResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    template_catalog_api_v1_organizations__organization_id__templates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateCatalogResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    template_duplicate_api_v1_organizations__organization_id__templates__template_id__duplicate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplateDuplicateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateDuplicateResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     explanation_preview_api_v1_organizations__organization_id__assistant_preview_post: {
         parameters: {
             query?: never;
@@ -5035,6 +5825,173 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrganizationResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    nvidia_policy_get_api_v1_organizations__organization_id__nvidia_policy_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NvidiaPolicyResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    nvidia_policy_put_api_v1_organizations__organization_id__nvidia_policy_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NvidiaPolicyUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NvidiaPolicyResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    nvidia_exports_api_v1_organizations__organization_id__nvidia_exports_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_NvidiaArtifactExportResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    nvidia_export_grant_api_v1_organizations__organization_id__nvidia_exports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NvidiaArtifactExportGrant"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NvidiaArtifactExportResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    nvidia_export_revoke_api_v1_organizations__organization_id__nvidia_exports__identity__revoke_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+                identity: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NvidiaArtifactExportResponse"];
                 };
             };
             /** @description Validation Error */
@@ -5809,6 +6766,143 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ComparisonReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sensitivity_study_list_api_v1_organizations__organization_id__sensitivity_studies_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_SensitivityStudyResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sensitivity_study_create_api_v1_organizations__organization_id__sensitivity_studies_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SensitivityStudyCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SensitivityStudyResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sensitivity_study_get_api_v1_organizations__organization_id__sensitivity_studies__identity__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+                identity: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SensitivityStudyResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sensitivity_study_execute_api_v1_organizations__organization_id__sensitivity_studies__identity__execute_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organization_id: string;
+                identity: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SensitivityStudyExecute"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SensitivityStudyResponse"];
                 };
             };
             /** @description Validation Error */

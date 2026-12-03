@@ -10,7 +10,7 @@ import numpy as np
 from numpy.typing import NDArray
 import scipy
 from scipy.optimize import Bounds, LinearConstraint, milp
-from scipy.sparse import csc_matrix
+from scipy.sparse import csc_matrix, vstack
 
 from brain.kernel.ir import OptimizationIR
 from .contracts import (
@@ -67,9 +67,9 @@ class MatrixProblem:
 
 
 def to_milp(model: OptimizationIR) -> MatrixProblem:
-    if len(model.objectives) != 1 or not model.variables:
-        raise ValueError("Un objectif et au moins une variable requis")
-    if model.objectives[0].sense not in ("MAX", "MIN"):
+    if not model.objectives or not model.variables:
+        raise ValueError("Au moins un objectif et une variable requis")
+    if any(objective.sense not in ("MAX", "MIN") for objective in model.objectives):
         raise ValueError("Sens d'objectif non supporté")
     converter = _Conversion()
     registry = {variable.id: index for index, variable in enumerate(model.variables)}
@@ -180,13 +180,44 @@ class HighsAdapter:
             options["node_limit"] = settings.node_limit
         # SciPy may mutate the dictionary; retain an immutable copy of supplied options.
         used = tuple(sorted(options.items()))
-        result = milp(
-            c=problem.objective,
-            integrality=problem.integrality,
-            bounds=Bounds(problem.lower_bounds, problem.upper_bounds),
-            constraints=problem.constraints,
-            options=dict(options),
-        )
+        registry = {variable.id: index for index, variable in enumerate(model.variables)}
+        active_constraints = problem.constraints
+        priorities = sorted(set(objective.priority for objective in model.objectives))
+        result = None
+        primary_result = None
+        for priority in priorities:
+            objectives = [
+                objective for objective in model.objectives if objective.priority == priority
+            ]
+            c = np.zeros(len(model.variables), dtype=np.float64)
+            converter = _Conversion()
+            for objective in objectives:
+                sign = -1.0 if objective.sense == "MAX" else 1.0
+                for term in objective.terms:
+                    c[registry[term.variable]] += sign * converter.number(
+                        term.coefficient, "objective." + term.variable, coefficient=True
+                    )
+            result = milp(
+                c=c,
+                integrality=problem.integrality,
+                bounds=Bounds(problem.lower_bounds, problem.upper_bounds),
+                constraints=active_constraints,
+                options=dict(options),
+            )
+            if primary_result is None:
+                primary_result = result
+            code = getattr(result, "status", None)
+            if code != 0:
+                break
+            optimum = getattr(result, "fun", None)
+            if optimum is None:
+                break
+            objective_row = csc_matrix(c.reshape(1, -1), dtype=np.float64)
+            active_constraints = LinearConstraint(
+                vstack((active_constraints.A, objective_row), format="csc"),
+                np.concatenate((active_constraints.lb, np.asarray([optimum], dtype=np.float64))),
+                np.concatenate((active_constraints.ub, np.asarray([optimum], dtype=np.float64))),
+            )
         status = getattr(result, "status", None)
         code = (
             int(status)
@@ -230,16 +261,16 @@ class HighsAdapter:
                 for index, value in enumerate(values)
             )
         sign = -1 if model.objectives[0].sense == "MAX" else 1
-        objective = getattr(result, "fun", None)
-        bound = getattr(result, "mip_dual_bound", None)
-        gap = getattr(result, "mip_gap", None)
+        objective_value = getattr(primary_result, "fun", None)
+        bound = getattr(primary_result, "mip_dual_bound", None)
+        gap = getattr(primary_result, "mip_gap", None)
         _, defaults = _backend_metadata()
         return RawSolveResult(
             code,
             message,
             reason,
             decisions,
-            sign * float(objective) if objective is not None else None,
+            sign * float(objective_value) if objective_value is not None else None,
             sign * float(bound) if bound is not None else None,
             float(gap) if gap is not None else None,
             used,

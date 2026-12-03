@@ -48,6 +48,69 @@ class Organization(Base):
     created_at: Mapped[int] = mapped_column(BigInteger, default=now)
 
 
+class NvidiaTenantPolicy(Base):
+    __tablename__ = "nvidia_tenant_policies"
+    organization_id: Mapped[str] = mapped_column(
+        ForeignKey("organizations.id"), primary_key=True
+    )
+    enabled: Mapped[bool] = mapped_column(Boolean, default=False)
+    model: Mapped[str] = mapped_column(String(200))
+    calls_per_hour: Mapped[int] = mapped_column(BigInteger)
+    max_tokens: Mapped[int] = mapped_column(BigInteger)
+    consent_version: Mapped[str] = mapped_column(String(32), default="1")
+    revision: Mapped[int] = mapped_column(BigInteger, default=1)
+    updated_by: Mapped[str] = mapped_column(String(36))
+    updated_at: Mapped[int] = mapped_column(BigInteger, default=now)
+    __table_args__ = (
+        CheckConstraint("calls_per_hour BETWEEN 1 AND 100", name="nvidia_calls_limit"),
+        CheckConstraint("max_tokens BETWEEN 64 AND 1024", name="nvidia_tokens_limit"),
+        CheckConstraint("revision >= 1", name="nvidia_policy_revision"),
+        ForeignKeyConstraint(
+            ["organization_id", "updated_by"],
+            ["memberships.organization_id", "memberships.user_id"],
+        ),
+    )
+
+
+class NvidiaArtifactExport(Base):
+    __tablename__ = "nvidia_artifact_exports"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    organization_id: Mapped[str] = mapped_column(
+        ForeignKey("organizations.id"), primary_key=False, index=True
+    )
+    artifact_type: Mapped[str] = mapped_column(String(32))
+    artifact_id: Mapped[str] = mapped_column(String(36))
+    content_hash: Mapped[str] = mapped_column(String(64))
+    purpose: Mapped[str] = mapped_column(String(32))
+    granted_by: Mapped[str] = mapped_column(String(36))
+    granted_at: Mapped[int] = mapped_column(BigInteger, default=now)
+    revoked_by: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    revoked_at: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    __table_args__ = (
+        CheckConstraint(
+            "artifact_type IN ('MODEL','RUN','GRAPH','DATA_SNAPSHOT')",
+            name="nvidia_export_type",
+        ),
+        CheckConstraint(
+            "purpose IN ('EXPLANATIONS','FORMULATION','BOTH')",
+            name="nvidia_export_purpose",
+        ),
+        CheckConstraint(
+            "(revoked_at IS NULL AND revoked_by IS NULL) OR "
+            "(revoked_at IS NOT NULL AND revoked_by IS NOT NULL)",
+            name="nvidia_export_revocation",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "granted_by"],
+            ["memberships.organization_id", "memberships.user_id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "revoked_by"],
+            ["memberships.organization_id", "memberships.user_id"],
+        ),
+    )
+
+
 class Membership(Base):
     __tablename__ = "memberships"
     organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"), primary_key=True)
@@ -248,6 +311,39 @@ class ScenarioChangeLink(Base):
     )
 
 
+class SensitivityStudy(Base):
+    __tablename__ = "sensitivity_studies"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    organization_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
+    key: Mapped[str] = mapped_column(String(100), nullable=False)
+    source_model_version_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    baseline_run_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    policy_version_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    request_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    payload: Mapped[str] = mapped_column(Text, nullable=False)
+    content_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_by: Mapped[str] = mapped_column(String(36), nullable=False)
+    created_at: Mapped[int] = mapped_column(BigInteger, default=now)
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        UniqueConstraint("organization_id", "key"),
+        ForeignKeyConstraint(["organization_id"], ["organizations.id"]),
+        ForeignKeyConstraint(
+            ["organization_id", "source_model_version_id"],
+            ["model_versions.organization_id", "model_versions.id"],
+        ),
+        ForeignKeyConstraint(["baseline_run_id"], ["optimization_runs.id"]),
+        ForeignKeyConstraint(
+            ["organization_id", "policy_version_id"],
+            ["scenario_change_policies.organization_id", "scenario_change_policies.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "created_by"],
+            ["memberships.organization_id", "memberships.user_id"],
+        ),
+    )
+
+
 class OptimizationRun(Base):
     __tablename__ = "optimization_runs"
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
@@ -365,6 +461,37 @@ class AuditEvent(Base):
     action: Mapped[str] = mapped_column(String(64))
     target_id: Mapped[str] = mapped_column(String(100))
     created_at: Mapped[int] = mapped_column(BigInteger, default=now)
+
+
+class ConstraintAssistantProposal(Base):
+    __tablename__ = "constraint_assistant_proposals"
+    organization_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    proposal_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    source_model_version_id: Mapped[str] = mapped_column(String(36))
+    source_content_hash: Mapped[str] = mapped_column(String(64))
+    payload: Mapped[str] = mapped_column(Text)
+    content_hash: Mapped[str] = mapped_column(String(64))
+    created_by: Mapped[str] = mapped_column(String(36))
+    created_at: Mapped[int] = mapped_column(BigInteger, default=now)
+    __table_args__ = (
+        Index(
+            "ix_constraint_assistant_proposals_created_at",
+            "organization_id",
+            "created_at",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id"],
+            ["organizations.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "source_model_version_id"],
+            ["model_versions.organization_id", "model_versions.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "created_by"],
+            ["memberships.organization_id", "memberships.user_id"],
+        ),
+    )
 
 
 class DataSnapshot(Base):

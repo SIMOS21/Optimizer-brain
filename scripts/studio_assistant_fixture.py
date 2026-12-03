@@ -9,6 +9,14 @@ from sqlalchemy.engine import make_url
 
 from brain.llm_gateway.provider import NvidiaSettings
 from brain.platform.api import create_app as secure_app
+from brain.platform.database import set_tenant
+from brain.platform.models import User
+from brain.platform.nvidia_governance import (
+    NvidiaArtifactExportGrant,
+    NvidiaPolicyUpdate,
+    grant_export,
+    update_policy,
+)
 
 
 class DeterministicProvider:
@@ -50,12 +58,46 @@ def create_app() -> FastAPI:
         for sector in ("factory", "university")
     ]
     settings = NvidiaSettings(
-        enabled=True,
         api_key="synthetic-fixture-no-network",
-        organizations=frozenset(f["organization"]["id"] for f in fixtures),
-        public_model_hashes=frozenset(f["model"]["content_hash"] for f in fixtures),
         calls_per_hour=100,
     )
     app = secure_app(nvidia_settings=settings, explanation_provider=DeterministicProvider())
     app.state.formulation_provider = DeterministicFormulator()
+    for fixture in fixtures:
+        org = fixture["organization"]["id"]
+        actor_id = fixture["model"]["created_by"]
+        with app.state.session_factory() as session:
+            set_tenant(session, org)
+            actor = session.get(User, actor_id)
+            if actor is None:
+                raise ValueError("Synthetic NVIDIA fixture admin is missing")
+            update_policy(
+                session,
+                actor,
+                org,
+                NvidiaPolicyUpdate(
+                    enabled=True,
+                    model=settings.model,
+                    calls_per_hour=100,
+                    max_tokens=settings.max_tokens,
+                    consent_version="1",
+                ),
+                settings,
+            )
+        with app.state.session_factory() as session:
+            set_tenant(session, org)
+            actor = session.get(User, actor_id)
+            if actor is None:
+                raise ValueError("Synthetic NVIDIA fixture admin is missing")
+            grant_export(
+                session,
+                actor,
+                org,
+                NvidiaArtifactExportGrant(
+                    artifact_type="MODEL",
+                    artifact_id=fixture["model"]["id"],
+                    content_hash=fixture["model"]["content_hash"],
+                    purpose="BOTH",
+                ),
+            )
     return app

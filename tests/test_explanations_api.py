@@ -31,13 +31,36 @@ class FakeProvider:
 
 def enable(p, model, **kwargs):
     artifact = p.request("GET", p.base + f"/model-versions/{model}").json()
+    calls_per_hour = kwargs.pop("calls_per_hour", 20)
     p.app.state.nvidia_settings = NvidiaSettings(
         api_key="synthetic-never-networked",
-        enabled=True,
-        organizations=frozenset((p.organization_id,)),
-        public_model_hashes=frozenset((artifact["content_hash"],)),
         **kwargs,
     )
+    policy = p.request(
+        "PUT",
+        p.base + "/nvidia/policy",
+        role="admin",
+        json={
+            "enabled": True,
+            "model": p.app.state.nvidia_settings.model,
+            "calls_per_hour": calls_per_hour,
+            "max_tokens": 512,
+            "consent_version": "1",
+        },
+    )
+    assert policy.status_code == 200, policy.text
+    export = p.request(
+        "POST",
+        p.base + "/nvidia/exports",
+        role="admin",
+        json={
+            "artifact_type": "MODEL",
+            "artifact_id": model,
+            "content_hash": artifact["content_hash"],
+            "purpose": "EXPLANATIONS",
+        },
+    )
+    assert export.status_code == 201, export.text
     p.app.state.explanation_provider = FakeProvider()
 
 
@@ -117,14 +140,34 @@ def test_disabled_or_confidential_artifacts_are_never_exported(platform, mode, a
     model = p.model()
     run = stored(p, model)
     enable(p, model)
-    settings = p.app.state.nvidia_settings
-    overrides = {
-        "disabled": {"enabled": False},
-        "no_key": {"api_key": ""},
-        "no_org": {"organizations": frozenset()},
-        "private_model": {"public_model_hashes": frozenset()},
-    }
-    p.app.state.nvidia_settings = replace(settings, **overrides[mode])
+    if mode == "disabled":
+        response = p.request(
+            "PUT",
+            p.base + "/nvidia/policy",
+            role="admin",
+            json={
+                "enabled": False,
+                "model": p.app.state.nvidia_settings.model,
+                "calls_per_hour": 20,
+                "max_tokens": 512,
+                "consent_version": "1",
+            },
+        )
+        assert response.status_code == 200
+    elif mode == "no_key":
+        p.app.state.nvidia_settings = replace(
+            p.app.state.nvidia_settings,
+            api_key="",
+        )
+    else:
+        exports = p.request("GET", p.base + "/nvidia/exports", role="admin").json()["items"]
+        assert exports
+        revoke = p.request(
+            "POST",
+            p.base + f"/nvidia/exports/{exports[0]['id']}/revoke",
+            role="admin",
+        )
+        assert revoke.status_code == 200
     assert preview(p, run).json()["availability"] == availability
     response = explain(p, body(p, run))
     assert response.status_code in (403, 503)
@@ -289,3 +332,72 @@ def test_historical_corruption_cannot_be_explained_as_a_verified_plan(
         )
         assert result.status_code == 200
         assert "Optimalité attestée" not in " ".join(result.json()["paragraphs"])
+
+
+def test_dynamic_nvidia_policy_is_disabled_by_default_and_admin_only(platform):
+    p = platform
+    policy = p.request("GET", p.base + "/nvidia/policy", role="viewer")
+    assert policy.status_code == 200
+    assert policy.json()["enabled"] is False
+    assert policy.json()["configured"] is False
+
+    body = {
+        "enabled": True,
+        "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "calls_per_hour": 7,
+        "max_tokens": 256,
+        "consent_version": "1",
+    }
+    assert p.request("PUT", p.base + "/nvidia/policy", role="builder", json=body).status_code == 403
+    assert p.request("PUT", p.base + "/nvidia/policy", role="viewer", json=body).status_code == 403
+    updated = p.request("PUT", p.base + "/nvidia/policy", role="admin", json=body)
+    assert updated.status_code == 200, updated.text
+    assert updated.json()["enabled"] is True
+    assert updated.json()["calls_per_hour"] == 7
+    assert updated.json()["revision"] == 1
+
+
+def test_dynamic_nvidia_export_is_exact_revocable_and_tenant_isolated(platform):
+    p = platform
+    model = p.model()
+    artifact = p.request("GET", p.base + f"/model-versions/{model}").json()
+    grant = p.request(
+        "POST",
+        p.base + "/nvidia/exports",
+        role="admin",
+        json={
+            "artifact_type": "MODEL",
+            "artifact_id": model,
+            "content_hash": artifact["content_hash"],
+            "purpose": "EXPLANATIONS",
+        },
+    )
+    assert grant.status_code == 201, grant.text
+    identity = grant.json()["id"]
+    assert p.request("POST", p.base + "/nvidia/exports", role="builder", json={
+        "artifact_type": "MODEL",
+        "artifact_id": model,
+        "content_hash": artifact["content_hash"],
+        "purpose": "EXPLANATIONS",
+    }).status_code == 403
+
+    other = p.request(
+        "POST",
+        "/api/v1/organizations",
+        role="outsider",
+        json={"key": "nvidia_other", "name": "NVIDIA Other"},
+    ).json()["id"]
+    assert p.request(
+        "POST",
+        f"/api/v1/organizations/{other}/nvidia/exports/{identity}/revoke",
+        role="outsider",
+    ).status_code == 404
+
+    revoked = p.request(
+        "POST",
+        p.base + f"/nvidia/exports/{identity}/revoke",
+        role="admin",
+    )
+    assert revoked.status_code == 200
+    assert revoked.json()["active"] is False
+    assert revoked.json()["revoked_at"] is not None

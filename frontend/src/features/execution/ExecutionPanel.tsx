@@ -65,6 +65,7 @@ export function ExecutionPanel({
         mip_rel_gap: Number(gap),
         presolve,
         node_limit: nodes === "" ? null : Number(nodes),
+        backend: "AUTO",
       });
       pending.current = { key: crypto.randomUUID(), settings };
       setPrepared(settings);

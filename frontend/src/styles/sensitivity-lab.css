@@ -1,0 +1,145 @@
+.sensitivity-lab {
+  min-width: 0;
+}
+.sensitivity-lab .panel {
+  margin-top: 20px;
+  min-width: 0;
+}
+.sensitivity-lab .sensitivity-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: end;
+}
+.sensitivity-form label,
+.sensitivity-form select,
+.sensitivity-form input {
+  min-width: 0;
+  width: 100%;
+}
+.sensitivity-values {
+  grid-column: 1 / -1;
+}
+.sensitivity-values small {
+  display: block;
+  margin-top: 6px;
+  color: var(--text-secondary);
+}
+.sensitivity-form button {
+  justify-self: start;
+}
+.sensitivity-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.sensitivity-study-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+.sensitivity-study-list button {
+  display: grid;
+  gap: 6px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.sensitivity-study-list button[aria-pressed="true"] {
+  border-color: var(--brand-teal-strong);
+  box-shadow: 0 0 0 2px var(--brand-teal-strong);
+}
+.sensitivity-study-list span {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.sensitivity-point-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+  margin: 18px 0;
+}
+.sensitivity-point {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border-muted);
+  border-radius: var(--radius-card);
+  overflow-wrap: anywhere;
+}
+.sensitivity-point h3 {
+  margin-top: 0;
+}
+.sensitivity-point p {
+  line-height: 1.6;
+}
+.sensitivity-results {
+  min-width: 0;
+}
+.sensitivity-lab .table-scroll {
+  overflow-x: auto;
+}
+.sensitivity-lab table {
+  min-width: 740px;
+  width: 100%;
+  border-collapse: collapse;
+}
+.sensitivity-lab th,
+.sensitivity-lab td {
+  padding: 10px;
+  border-bottom: 1px solid var(--border-muted);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.sensitivity-curve {
+  margin: 0;
+}
+.sensitivity-curve svg {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+  overflow: visible;
+}
+.sensitivity-curve line {
+  stroke: var(--border-muted);
+  stroke-width: 1;
+}
+.sensitivity-curve polyline {
+  fill: none;
+  stroke: var(--brand-teal-strong);
+  stroke-width: 3;
+}
+.sensitivity-curve circle {
+  fill: var(--brand-teal-strong);
+  stroke: var(--surface-card);
+  stroke-width: 2;
+}
+.sensitivity-curve figcaption {
+  margin-top: 8px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.sensitivity-lab :focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .sensitivity-lab .sensitivity-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sensitivity-values {
+    grid-column: auto;
+  }
+  .sensitivity-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sensitivity-lab * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

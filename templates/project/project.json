@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "model_id": "project_budget",
+  "model_name": "Portefeuille synthétique de projets",
+  "model_version": "1",
+  "scenario_id": "base",
+  "currency": "EUR",
+  "shared_parameters": {
+    "budget": {
+      "value": "6",
+      "unit": "EUR",
+      "source": "synthetic_template",
+      "approved": true,
+      "version": "1"
+    }
+  },
+  "objective": {
+    "id": "project_value",
+    "owner_department": "portfolio",
+    "sense": "MAX",
+    "terms": [
+      {
+        "variable": "project_alpha",
+        "coefficient": "5",
+        "coefficient_unit": "1"
+      },
+      {
+        "variable": "project_beta",
+        "coefficient": "3",
+        "coefficient_unit": "1"
+      }
+    ],
+    "unit": "1",
+    "source": "synthetic_template",
+    "approved": true,
+    "version": "1"
+  },
+  "graph_file": "graph.json",
+  "fragment_files": [
+    "fragments/portfolio.json",
+    "fragments/finance.json"
+  ]
+}

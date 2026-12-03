@@ -1,4 +1,6 @@
 """Optional REST API. LLM clients may supply JSON but cannot bypass validation."""
+from typing import Any
+
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -13,12 +15,12 @@ app.include_router(generic_router)
 class OptimizationRequest(BaseModel):
     model_config = ConfigDict(extra='forbid')
 
-    scenario: dict
+    scenario: dict[str, Any]
     time_limit_seconds: float = Field(default=20, gt=0, le=300)
 
 
 @app.post('/optimize')
-def optimize(req: OptimizationRequest):
+def optimize(req: OptimizationRequest) -> dict[str, Any]:
     try:
         scenario = Scenario.from_dict(req.scenario)
     except (ValueError, TypeError) as exc:
@@ -28,5 +30,5 @@ def optimize(req: OptimizationRequest):
 
 
 @app.get('/health')
-def health():
+def health() -> dict[str, str | bool]:
     return {'status': 'ok', 'brain': 'milp-highs', 'llm_required': False}

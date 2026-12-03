@@ -29,6 +29,85 @@ def test_auth_required_and_separate_legacy_app(platform):
     assert p.request("GET", "/api/v1/auth/me").json()["id"] == p.users["admin"]
 
 
+def test_epsilon_exploration_requires_auth_and_limits_concurrent_requests(platform):
+    p = platform
+    origin = {"source": "synthetic_test", "approved": True, "version": "1"}
+    model = {
+        "schema_version": "1.0",
+        "id": "epsilon_auth",
+        "name": "Synthetic epsilon model",
+        "model_version": "1",
+        "data_snapshot_id": "synthetic_v1",
+        "scenario_id": "base",
+        "departments": [{"id": "owner", "name": "Owner"}],
+        "parameters": {},
+        "variables": [
+            {
+                "id": key,
+                "type": "INTEGER",
+                "lb": "0",
+                "ub": "10",
+                "unit": "1",
+                "department": "owner",
+            }
+            for key in ("x", "y")
+        ],
+        "constraints": [
+            {
+                **origin,
+                "id": "limit",
+                "owner_department": "owner",
+                "kind": "HARD",
+                "operator": "<=",
+                "rhs": "6",
+                "unit": "1",
+                "terms": [
+                    {"variable": key, "coefficient": "1", "coefficient_unit": "1"}
+                    for key in ("x", "y")
+                ],
+            }
+        ],
+        "objectives": [
+            {
+                **origin,
+                "id": "profit",
+                "owner_department": "owner",
+                "sense": "MAX",
+                "priority": 1,
+                "unit": "EUR",
+                "terms": [{"variable": "x", "coefficient": "2", "coefficient_unit": "EUR/1"}],
+            },
+            {
+                **origin,
+                "id": "secondary",
+                "owner_department": "owner",
+                "sense": "MAX",
+                "priority": 2,
+                "unit": "1",
+                "terms": [{"variable": "y", "coefficient": "1", "coefficient_unit": "1"}],
+            },
+        ],
+    }
+    request_body = {
+        "model": model,
+        "primary_objective_id": "profit",
+        "constrained_objective_id": "secondary",
+        "epsilon_values": ["0", "1"],
+    }
+    endpoint = "/api/v1/models/epsilon-constraint"
+    assert p.client.post(endpoint, json=request_body).status_code == 401
+    response = p.request("POST", endpoint, role="viewer", json=request_body)
+    assert response.status_code == 200, response.text
+
+    slot = p.app.state.epsilon_exploration_slots
+    assert slot.acquire(blocking=False)
+    try:
+        busy = p.request("POST", endpoint, role="viewer", json=request_body)
+    finally:
+        slot.release()
+    assert busy.status_code == 429
+
+
 def test_password_hash_token_expiry_and_revocation(platform):
     p = platform
     token = p.headers["admin"]["Authorization"].split()[1]
@@ -295,7 +374,8 @@ def test_migrations_match_entities_and_roundtrip(tmp_path):
     migrate(engine)
     with engine.connect() as connection:
         assert (
-            connection.scalar(text("SELECT version_num FROM alembic_version")) == "0007_workspace"
+            connection.scalar(text("SELECT version_num FROM alembic_version"))
+            == "0010_assistant_proposals"
         )
         assert compare_metadata(MigrationContext.configure(connection), Base.metadata) == []
     migrate(engine, "base", downgrade=True)

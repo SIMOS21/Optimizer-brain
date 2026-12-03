@@ -18,7 +18,7 @@ from starlette.responses import Response
 
 from brain.kernel.schema import _invalid_constant, _unique_object
 from brain.organization.composition import CompositionError, canonical_json, checksum
-from . import auth, service, scenarios, change_policies, scenario_changes
+from . import auth, service, scenarios, change_policies, scenario_changes, sensitivity, templates
 from .change_contracts import (
     ChangePolicyCreate,
     ChangePolicyResponse,
@@ -43,11 +43,28 @@ from .data_workspace import (
     DataGraphCommit,
 )
 from .workspace_contracts import WorkspaceSave, WorkspaceResponse
+from .nvidia_governance import (
+    NvidiaArtifactExportGrant,
+    NvidiaArtifactExportResponse,
+    NvidiaPolicyResponse,
+    NvidiaPolicyUpdate,
+    effective_settings,
+    get_policy,
+    grant_export,
+    list_exports,
+    revoke_export,
+    update_policy,
+)
 from .models import DataSnapshot, GraphDataSnapshot
 from .diagnostics import artifact_diagnostics
 from .comparisons import compare_artifacts
 from .explanations import preview_artifacts, reserve_call, reserve_context
-from .formulation import prepare as prepare_formulation
+from .formulation import (
+    create_draft,
+    owner_approve,
+    prepare as prepare_formulation,
+    persist_proposal,
+)
 from .project_builder import (
     ProjectValidationInput,
     ProjectValidation,
@@ -55,6 +72,9 @@ from .project_builder import (
     validate_project,
 )
 from brain.constraint_assistant.contracts import (
+    DraftApprovalRequest,
+    DraftApprovalResponse,
+    DraftCreationResponse,
     FormulationInput,
     FormulationGenerate,
     FormulationPreview,
@@ -79,6 +99,7 @@ from brain.llm_gateway.provider import (
 )
 from brain.llm_gateway.context import render_explanation
 from brain.scenario_comparison import ComparisonReport
+from brain.multiobjective import EpsilonExploreRequest, EpsilonExploreResponse, explore
 from .database import SCHEMA_REVISION, Settings, make_engine, sessions
 from .models import (
     AuditEvent,
@@ -117,6 +138,7 @@ from .schemas import (
     TokenResponse,
     UserResponse,
 )
+from .sensitivity_contracts import SensitivityStudyCreate, SensitivityStudyExecute, SensitivityStudyResponse
 
 
 class PreciseRequest(Request):
@@ -207,6 +229,24 @@ CHANGE_RESPONSES: dict[int | str, dict[str, Any]] = {
 }
 
 router = APIRouter(prefix="/api/v1", route_class=SecureJSONRoute)
+
+
+@router.post("/models/epsilon-constraint")
+async def epsilon_constraint(
+    body: EpsilonExploreRequest, request: Request, actor: Actor
+) -> EpsilonExploreResponse:
+    from starlette.concurrency import run_in_threadpool
+
+    slots: BoundedSemaphore = request.app.state.epsilon_exploration_slots
+    if not slots.acquire(blocking=False):
+        raise HTTPException(429, "Une exploration epsilon est déjà en cours")
+    try:
+        try:
+            return await run_in_threadpool(explore, body)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+    finally:
+        slots.release()
 
 
 @router.post("/organizations/{organization_id}/data/csv-preview", response_model=CsvFilePreview)
@@ -412,8 +452,18 @@ def formulation_generate(
     if not slots.acquire(blocking=False):
         raise GatewayError("LLM_BUSY", 429)
     try:
-        reserve_context(session, actor, organization_id, settings, preview.context_hash)
+        effective, _ = effective_settings(session, organization_id, settings)
+        reserve_context(
+            session,
+            actor,
+            organization_id,
+            effective,
+            preview.context_hash,
+            "FORMULATION",
+        )
         provider: ExplanationProvider = request.app.state.formulation_provider
+        if isinstance(provider, NvidiaProvider):
+            provider = NvidiaProvider(effective, system_prompt=FORMULATION_PROMPT)
         selected = parse_selection(provider.complete(preview.outbound_json))
     finally:
         slots.release()
@@ -425,7 +475,70 @@ def formulation_generate(
     fresh = prepare_formulation(session, current, organization_id, source, settings, token)
     if fresh.preview.context_hash != preview.context_hash:
         raise GatewayError("FORMULATION_CONTEXT_CHANGED", 409)
-    return evaluate(fresh.composition, fresh.preview, selected, current.id)
+    result = evaluate(fresh.composition, fresh.preview, selected, current.id)
+    if result.proposal is not None:
+        persist_proposal(session, current, organization_id, result.proposal)
+    return result
+
+
+@router.post(
+    "/organizations/{organization_id}/constraint-assistant/proposals/approve",
+    response_model=DraftApprovalResponse,
+)
+def formulation_owner_approve(
+    organization_id: str,
+    body: DraftApprovalRequest,
+    actor: Actor,
+    session: DB,
+) -> DraftApprovalResponse:
+    return owner_approve(session, actor, organization_id, body)
+
+
+@router.post(
+    "/organizations/{organization_id}/constraint-assistant/proposals/create-draft",
+    status_code=201,
+    response_model=DraftCreationResponse,
+)
+def formulation_create_draft(
+    organization_id: str,
+    body: DraftApprovalRequest,
+    actor: Actor,
+    session: DB,
+) -> DraftCreationResponse:
+    return create_draft(session, actor, organization_id, body)
+
+
+@router.get(
+    "/organizations/{organization_id}/templates",
+    response_model=templates.TemplateCatalogResponse,
+)
+def template_catalog(
+    organization_id: str,
+    actor: Actor,
+    session: DB,
+) -> object:
+    service.tenant(session, actor, organization_id)
+    return templates.catalog()
+
+
+@router.post(
+    "/organizations/{organization_id}/templates/{template_id}/duplicate",
+    status_code=201,
+)
+def template_duplicate(
+    organization_id: str,
+    template_id: str,
+    body: templates.TemplateDuplicateRequest,
+    actor: Actor,
+    session: DB,
+) -> templates.TemplateDuplicateResponse:
+    return templates.duplicate(
+        session,
+        actor,
+        organization_id,
+        template_id,
+        body.key_suffix,
+    )
 
 
 @router.post(
@@ -465,8 +578,11 @@ def explain_artifacts(
     if not slots.acquire(blocking=False):
         raise GatewayError("LLM_BUSY", 429)
     try:
-        reserve_call(session, actor, organization_id, settings, preview)
+        effective, _ = effective_settings(session, organization_id, settings)
+        reserve_call(session, actor, organization_id, effective, preview)
         provider: ExplanationProvider = request.app.state.explanation_provider
+        if isinstance(provider, NvidiaProvider):
+            provider = NvidiaProvider(effective)
         response = render_explanation(preview, provider.complete(preview.outbound_json))
     finally:
         slots.release()
@@ -608,6 +724,81 @@ def organization_get(organization_id: str, session: DB, actor: Actor) -> object:
     record = session.get(Organization, organization_id)
     assert record is not None
     return {"id": record.id, "key": record.key, "name": record.name, "role": scope.role}
+
+
+@router.get(
+    "/organizations/{organization_id}/nvidia/policy",
+    response_model=NvidiaPolicyResponse,
+)
+def nvidia_policy_get(
+    organization_id: str,
+    session: DB,
+    actor: Actor,
+    request: Request,
+) -> NvidiaPolicyResponse:
+    return get_policy(session, actor, organization_id, request.app.state.nvidia_settings)
+
+
+@router.put(
+    "/organizations/{organization_id}/nvidia/policy",
+    response_model=NvidiaPolicyResponse,
+)
+def nvidia_policy_put(
+    organization_id: str,
+    body: NvidiaPolicyUpdate,
+    session: DB,
+    actor: Actor,
+    request: Request,
+) -> NvidiaPolicyResponse:
+    return update_policy(
+        session,
+        actor,
+        organization_id,
+        body,
+        request.app.state.nvidia_settings,
+    )
+
+
+@router.get(
+    "/organizations/{organization_id}/nvidia/exports",
+    response_model=Page[NvidiaArtifactExportResponse],
+)
+def nvidia_exports(
+    organization_id: str,
+    session: DB,
+    actor: Actor,
+    limit: Limit = 50,
+    offset: Offset = 0,
+) -> object:
+    items = list_exports(session, actor, organization_id)
+    return {"items": items[offset : offset + limit], "limit": limit, "offset": offset}
+
+
+@router.post(
+    "/organizations/{organization_id}/nvidia/exports",
+    response_model=NvidiaArtifactExportResponse,
+    status_code=201,
+)
+def nvidia_export_grant(
+    organization_id: str,
+    body: NvidiaArtifactExportGrant,
+    session: DB,
+    actor: Actor,
+) -> NvidiaArtifactExportResponse:
+    return grant_export(session, actor, organization_id, body)
+
+
+@router.post(
+    "/organizations/{organization_id}/nvidia/exports/{identity}/revoke",
+    response_model=NvidiaArtifactExportResponse,
+)
+def nvidia_export_revoke(
+    organization_id: str,
+    identity: str,
+    session: DB,
+    actor: Actor,
+) -> NvidiaArtifactExportResponse:
+    return revoke_export(session, actor, organization_id, identity)
 
 
 @router.put("/organizations/{organization_id}/memberships", response_model=MembershipResponse)
@@ -949,6 +1140,58 @@ def scenario_comparison(
 
 
 @router.post(
+    "/organizations/{organization_id}/sensitivity-studies",
+    status_code=201,
+    response_model=SensitivityStudyResponse,
+)
+def sensitivity_study_create(
+    organization_id: str, body: SensitivityStudyCreate, session: DB, actor: Actor
+) -> object:
+    return sensitivity.create_study(session, actor, organization_id, body)
+
+
+@router.get(
+    "/organizations/{organization_id}/sensitivity-studies",
+    response_model=Page[SensitivityStudyResponse],
+)
+def sensitivity_study_list(
+    organization_id: str, session: DB, actor: Actor, limit: Limit = 50, offset: Offset = 0
+) -> object:
+    return sensitivity.list_studies(session, actor, organization_id, limit, offset)
+
+
+@router.get(
+    "/organizations/{organization_id}/sensitivity-studies/{identity}",
+    response_model=SensitivityStudyResponse,
+)
+def sensitivity_study_get(
+    organization_id: str, identity: str, session: DB, actor: Actor
+) -> object:
+    return sensitivity.get_study(session, actor, organization_id, identity)
+
+
+@router.post(
+    "/organizations/{organization_id}/sensitivity-studies/{identity}/execute",
+    status_code=202,
+    response_model=SensitivityStudyResponse,
+)
+def sensitivity_study_execute(
+    organization_id: str,
+    identity: str,
+    body: SensitivityStudyExecute,
+    session: DB,
+    actor: Actor,
+) -> object:
+    return sensitivity.execute_study(
+        session,
+        actor,
+        organization_id,
+        identity,
+        OptimizationJobCreate(settings=body.settings),
+    )
+
+
+@router.post(
     "/organizations/{organization_id}/scenarios", status_code=201, response_model=ScenarioResponse
 )
 def scenario_create(
@@ -987,7 +1230,7 @@ def change_policy_list(
     identities = session.scalars(
         select(ScenarioChangePolicy.id)
         .where(ScenarioChangePolicy.organization_id == organization_id)
-        .order_by(ScenarioChangePolicy.key, ScenarioChangePolicy.version)
+        .order_by(ScenarioChangePolicy.created_at.desc(), ScenarioChangePolicy.id.desc())
         .limit(limit)
         .offset(offset)
     )
@@ -1141,6 +1384,7 @@ def create_app(
         app.state.nvidia_settings
     )
     app.state.explanation_slots = BoundedSemaphore(4)
+    app.state.epsilon_exploration_slots = BoundedSemaphore(1)
     app.state.formulation_provider = NvidiaProvider(
         app.state.nvidia_settings, system_prompt=FORMULATION_PROMPT
     )

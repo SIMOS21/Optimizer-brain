@@ -1,0 +1,18 @@
+{
+  "id": "facilities_fragment",
+  "organization_id": "synthetic_hospital",
+  "organization_version": "1",
+  "department_id": "facilities",
+  "department_version": "1",
+  "source": "synthetic_template",
+  "approved": true,
+  "version": "1",
+  "variable_refs": [
+    {
+      "variable": "shift_day",
+      "owner_department": "care",
+      "declaration_version": "1",
+      "unit": "1"
+    }
+  ]
+}

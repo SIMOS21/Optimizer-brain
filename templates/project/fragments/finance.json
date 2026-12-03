@@ -1,0 +1,24 @@
+{
+  "id": "finance_fragment",
+  "organization_id": "synthetic_project",
+  "organization_version": "1",
+  "department_id": "finance",
+  "department_version": "1",
+  "source": "synthetic_template",
+  "approved": true,
+  "version": "1",
+  "variable_refs": [
+    {
+      "variable": "project_alpha",
+      "owner_department": "portfolio",
+      "declaration_version": "1",
+      "unit": "1"
+    },
+    {
+      "variable": "project_beta",
+      "owner_department": "portfolio",
+      "declaration_version": "1",
+      "unit": "1"
+    }
+  ]
+}

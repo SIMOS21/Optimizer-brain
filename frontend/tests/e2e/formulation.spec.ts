@@ -168,3 +168,58 @@ test("provider timeout is explicit without retry or solve", async ({
   expect(calls).toBe(1);
   await expect(page.getByTestId("proposal-expression")).toHaveCount(0);
 });
+
+test("owner approval persists before a separate APPROVER creates only a DRAFT", async ({
+  page,
+}) => {
+  await login(page, factory, "admin");
+  const bound = 20 + (Date.now() % 9);
+  await prepare(page, `qty_A ne doit pas dépasser ${bound} unités.`);
+  const generated = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/constraint-assistant/generate") &&
+      response.request().method() === "POST",
+  );
+  await send(page);
+  const result = await (await generated).json();
+  expect(result.status).toBe("PROPOSAL");
+  expect(result.proposal.proposal_hash).toMatch(/^[a-f0-9]{64}$/);
+
+  const api = process.env.STUDIO_API_TARGET!;
+  const password = process.env.BRAIN_DEMO_PASSWORD!;
+  async function token(username: string) {
+    const response = await page.request.post(`${api}/api/v1/auth/login`, {
+      data: { username, password },
+    });
+    expect(response.status()).toBe(200);
+    return (await response.json()).access_token as string;
+  }
+  const ownerToken = await token("studio_demo_admin");
+  const approverToken = await token("studio_demo_approver");
+  const endpoint = `${api}/api/v1/organizations/${factory.organization.id}/constraint-assistant/proposals`;
+  const proposal = { proposal: result.proposal };
+  const approval = await page.request.post(`${endpoint}/approve`, {
+    headers: { Authorization: `Bearer ${ownerToken}` },
+    data: proposal,
+  });
+  expect(approval.status()).toBe(200);
+  const created = await page.request.post(`${endpoint}/create-draft`, {
+    headers: { Authorization: `Bearer ${approverToken}` },
+    data: proposal,
+  });
+  const draft = await created.json();
+  expect(created.status(), JSON.stringify(draft)).toBe(201);
+  expect(draft.model_state).toBe("DRAFT");
+  expect(draft.published).toBe(false);
+  const model = await page.request.get(
+    `${api}/api/v1/organizations/${factory.organization.id}/model-versions/${draft.model_version_id}`,
+    { headers: { Authorization: `Bearer ${approverToken}` } },
+  );
+  expect(model.status()).toBe(200);
+  expect((await model.json()).state).toBe("DRAFT");
+  const replay = await page.request.post(`${endpoint}/create-draft`, {
+    headers: { Authorization: `Bearer ${approverToken}` },
+    data: proposal,
+  });
+  expect(replay.status()).toBe(409);
+});

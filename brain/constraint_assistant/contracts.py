@@ -95,8 +95,8 @@ class ConstraintProposal(StrictModel):
     owner_department: str
     requested_by: str
     constraint: Constraint
-    variable_ids: tuple[str, ...]
-    parameters: tuple[ParameterEvidence, ...]
+    variable_ids: list[str]
+    parameters: list[ParameterEvidence]
     literal: LiteralEvidence | None
     proposal_hash: str
     state: Literal["PROPOSED_READ_ONLY"] = "PROPOSED_READ_ONLY"
@@ -139,3 +139,20 @@ class FormulationResult(StrictModel):
         "Le workflow existant ne recueille pas l’accord des propriétaires pour de nouvelles contraintes ; aucun DRAFT créé.",
         "L’absence de contradiction détectée ne prouve ni faisabilité, ni optimalité, ni gain.",
     )
+
+
+class DraftApprovalRequest(StrictModel):
+    proposal: ConstraintProposal
+
+
+class DraftApprovalResponse(StrictModel):
+    proposal_hash: str
+    owner_user_id: str
+    approved: Literal[True]
+
+
+class DraftCreationResponse(StrictModel):
+    proposal_hash: str
+    model_version_id: str
+    model_state: Literal["DRAFT"]
+    published: Literal[False] = False

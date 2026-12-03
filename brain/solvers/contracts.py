@@ -30,6 +30,7 @@ class SolveSettings(StrictModel):
     mip_rel_gap: float = Field(default=0.0, ge=0, le=1)
     presolve: bool = True
     node_limit: int | None = Field(default=None, ge=0, le=2147483647)
+    backend: Literal["AUTO", "HIGHS", "CP_SAT"] = "AUTO"
     verification: VerificationSettings = Field(default_factory=VerificationSettings)
 
 

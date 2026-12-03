@@ -1,0 +1,67 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: optimizer_brain
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD required}
+    ports:
+      - "127.0.0.1:55433:5432"
+    volumes:
+      - optimizer_brain_staging_v2:/var/lib/postgresql/data
+      - ./scripts/staging-init-brain-app.sql.sh:/docker-entrypoint-initdb.d/10-brain-app.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U brain_app -d optimizer_brain"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  migration:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["sh", "-c", "alembic upgrade head && python -m scripts.staging_migrate"]
+    environment:
+      BRAIN_DATABASE_URL: postgresql+psycopg://brain_app:${POSTGRES_PASSWORD}@postgres:5432/optimizer_brain
+      BRAIN_MIGRATION_DATABASE_URL: postgresql+psycopg://postgres:${POSTGRES_PASSWORD}@postgres:5432/optimizer_brain
+      NVIDIA_ENABLED: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      BRAIN_DATABASE_URL: postgresql+psycopg://brain_app:${POSTGRES_PASSWORD}@postgres:5432/optimizer_brain
+      NVIDIA_ENABLED: "false"
+    depends_on:
+      migration:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["python", "-m", "brain.platform.worker"]
+    environment:
+      BRAIN_DATABASE_URL: postgresql+psycopg://brain_app:${POSTGRES_PASSWORD}@postgres:5432/optimizer_brain
+      NVIDIA_ENABLED: "false"
+    depends_on:
+      migration:
+        condition: service_completed_successfully
+
+  studio:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:5181:80"
+
+volumes:
+  optimizer_brain_staging_v2:

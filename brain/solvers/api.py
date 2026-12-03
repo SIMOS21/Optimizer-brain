@@ -17,6 +17,7 @@ from brain.kernel.schema import StrictModel, _invalid_constant, _unique_object
 from .contracts import SolveSettings
 from .highs import HighsAdapter
 from .orchestrator import SolverOrchestrator
+from brain.multiobjective import EpsilonExploreRequest, EpsilonExploreResponse, explore
 
 
 class _PreciseJSONRequest(Request):
@@ -88,3 +89,13 @@ async def solve_model(body: SolveRequest) -> object:
     if result.status == "INVALID_MODEL":
         raise HTTPException(status_code=422, detail=result.to_dict())
     return result.to_dict()
+
+
+@router.post("/epsilon-constraint")
+async def epsilon_constraint(body: EpsilonExploreRequest) -> EpsilonExploreResponse:
+    from starlette.concurrency import run_in_threadpool
+
+    try:
+        return await run_in_threadpool(explore, body)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc

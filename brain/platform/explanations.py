@@ -10,6 +10,7 @@ from . import service
 from .comparisons import compare_artifacts
 from .database import database_now
 from .models import AuditEvent, User
+from .nvidia_governance import effective_settings, export_authorized
 
 
 def preview_artifacts(
@@ -23,17 +24,39 @@ def preview_artifacts(
     report = compare_artifacts(
         session, actor, org, selection.baseline_run_id or selection.run_id, selection.run_id
     )
-    return build_context(report, selection, settings)
+    effective, _ = effective_settings(session, org, settings)
+    compared = tuple(
+        item
+        for item in (report.baseline, report.candidate)
+        if item is not None
+    )
+    authorized = bool(compared) and all(
+        export_authorized(
+            session,
+            org,
+            artifact_type="MODEL",
+            artifact_id=item.model_version_id,
+            content_hash=item.model_content_hash,
+            purpose="EXPLANATIONS",
+        )
+        for item in compared
+    )
+    return build_context(report, selection, effective, authorized=authorized)
 
 
 def reserve_call(
     session: Session, actor: User, org: str, settings: NvidiaSettings, preview: ExplanationPreview
 ) -> None:
-    reserve_context(session, actor, org, settings, preview.context_hash)
+    reserve_context(session, actor, org, settings, preview.context_hash, "EXPLANATIONS")
 
 
 def reserve_context(
-    session: Session, actor: User, org: str, settings: NvidiaSettings, context_hash: str
+    session: Session,
+    actor: User,
+    org: str,
+    settings: NvidiaSettings,
+    context_hash: str,
+    purpose: str = "EXPLANATIONS",
 ) -> None:
     # Serializes quota reservations across API instances on PostgreSQL, not a process-local counter.
     scope = service.tenant(session, actor, org, lock=True)
@@ -52,6 +75,15 @@ def reserve_context(
     )
     if calls >= settings.calls_per_hour:
         raise GatewayError("LLM_QUOTA_EXCEEDED", 429)
+    session.add(
+        AuditEvent(
+            organization_id=org,
+            actor_id=scope.user_id,
+            action="llm.consent.recorded",
+            target_id=f"{purpose}:{context_hash}",
+            created_at=instant,
+        )
+    )
     session.add(
         AuditEvent(
             organization_id=org,

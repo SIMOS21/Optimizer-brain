@@ -110,7 +110,7 @@ class ModelHeader(StrictModel):
     shared_parameters: Annotated[dict[Identifier, Parameter], Field(max_length=10000)] = Field(
         default_factory=dict
     )
-    objective: Objective  # Exactly one global objective; no implicit departmental weighting.
+    objective: Objective  # Backward-compatible organization-level objective.
 
 
 class OrganizationModel(ModelHeader):

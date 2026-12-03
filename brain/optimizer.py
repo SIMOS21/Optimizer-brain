@@ -64,11 +64,11 @@ def solve(s: Scenario, *, time_limit_seconds: float = 20.0) -> Solution:
         add({q: 1, o: 1, sh: -1}, upper=0)
         add({q: 1, y: -p.demand}, upper=0)
 
-    machine = {t_idx: -1}
-    labor = {}
-    logistics = {}
-    budget = {t_idx: s.overtime_hour_cost}
-    all_ship = {}
+    machine: dict[int, float] = {t_idx: -1.0}
+    labor: dict[int, float] = {}
+    logistics: dict[int, float] = {}
+    budget: dict[int, float] = {t_idx: float(s.overtime_hour_cost)}
+    all_ship: dict[int, float] = {}
     for i, p in enumerate(s.products):
         q, o, sh, y = 4 * i, 4 * i + 1, 4 * i + 2, 4 * i + 3
         machine[q] = p.machine_hours
