@@ -50,9 +50,7 @@ class Organization(Base):
 
 class NvidiaTenantPolicy(Base):
     __tablename__ = "nvidia_tenant_policies"
-    organization_id: Mapped[str] = mapped_column(
-        ForeignKey("organizations.id"), primary_key=True
-    )
+    organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"), primary_key=True)
     enabled: Mapped[bool] = mapped_column(Boolean, default=False)
     model: Mapped[str] = mapped_column(String(200))
     calls_per_hour: Mapped[int] = mapped_column(BigInteger)

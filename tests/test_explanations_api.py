@@ -374,12 +374,20 @@ def test_dynamic_nvidia_export_is_exact_revocable_and_tenant_isolated(platform):
     )
     assert grant.status_code == 201, grant.text
     identity = grant.json()["id"]
-    assert p.request("POST", p.base + "/nvidia/exports", role="builder", json={
-        "artifact_type": "MODEL",
-        "artifact_id": model,
-        "content_hash": artifact["content_hash"],
-        "purpose": "EXPLANATIONS",
-    }).status_code == 403
+    assert (
+        p.request(
+            "POST",
+            p.base + "/nvidia/exports",
+            role="builder",
+            json={
+                "artifact_type": "MODEL",
+                "artifact_id": model,
+                "content_hash": artifact["content_hash"],
+                "purpose": "EXPLANATIONS",
+            },
+        ).status_code
+        == 403
+    )
 
     other = p.request(
         "POST",
@@ -387,11 +395,14 @@ def test_dynamic_nvidia_export_is_exact_revocable_and_tenant_isolated(platform):
         role="outsider",
         json={"key": "nvidia_other", "name": "NVIDIA Other"},
     ).json()["id"]
-    assert p.request(
-        "POST",
-        f"/api/v1/organizations/{other}/nvidia/exports/{identity}/revoke",
-        role="outsider",
-    ).status_code == 404
+    assert (
+        p.request(
+            "POST",
+            f"/api/v1/organizations/{other}/nvidia/exports/{identity}/revoke",
+            role="outsider",
+        ).status_code
+        == 404
+    )
 
     revoked = p.request(
         "POST",

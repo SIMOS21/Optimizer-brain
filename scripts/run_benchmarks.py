@@ -26,7 +26,9 @@ def main() -> int:
             "template": template_id,
             "status": solved.status,
             "public_status": solved.public_status,
-            "objective": str(solved.objective_value) if solved.objective_value is not None else None,
+            "objective": str(solved.objective_value)
+            if solved.objective_value is not None
+            else None,
             "verified_plan": solved.validation_report.valid if solved.validation_report else False,
             "certificate_scope": solved.certificate_scope,
         }

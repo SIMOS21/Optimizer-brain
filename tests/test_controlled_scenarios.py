@@ -91,9 +91,7 @@ def test_policy_catalog_orders_newest_first_across_pages(platform):
     second = make_policy(p, publish=False, body=second_body)
 
     latest = p.request("GET", p.base + "/scenario-change-policies?limit=1").json()
-    previous = p.request(
-        "GET", p.base + "/scenario-change-policies?limit=1&offset=1"
-    ).json()
+    previous = p.request("GET", p.base + "/scenario-change-policies?limit=1&offset=1").json()
     assert latest["items"][0]["id"] == second["id"]
     assert previous["items"][0]["id"] == first["id"]
 

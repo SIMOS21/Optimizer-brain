@@ -234,9 +234,7 @@ def evaluate(
         parameters=evidence,
         literal=literal,
     )
-    proposal = ConstraintProposal.model_validate(
-        {**proposal_data, "proposal_hash": "0" * 64}
-    )
+    proposal = ConstraintProposal.model_validate({**proposal_data, "proposal_hash": "0" * 64})
     proposal_payload = proposal.model_dump(mode="json")
     proposal_payload.pop("proposal_hash", None)
     proposal = proposal.model_copy(

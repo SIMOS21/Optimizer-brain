@@ -41,12 +41,8 @@ def upgrade() -> None:
         ["organization_id", "created_at"],
     )
     if op.get_bind().dialect.name == "postgresql":
-        op.execute(
-            "ALTER TABLE constraint_assistant_proposals ENABLE ROW LEVEL SECURITY"
-        )
-        op.execute(
-            "ALTER TABLE constraint_assistant_proposals FORCE ROW LEVEL SECURITY"
-        )
+        op.execute("ALTER TABLE constraint_assistant_proposals ENABLE ROW LEVEL SECURITY")
+        op.execute("ALTER TABLE constraint_assistant_proposals FORCE ROW LEVEL SECURITY")
         op.execute(
             "CREATE POLICY tenant_scope ON constraint_assistant_proposals "
             "USING (organization_id = current_setting('brain.organization_id', true)) "

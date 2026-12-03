@@ -25,11 +25,7 @@ def preview_artifacts(
         session, actor, org, selection.baseline_run_id or selection.run_id, selection.run_id
     )
     effective, _ = effective_settings(session, org, settings)
-    compared = tuple(
-        item
-        for item in (report.baseline, report.candidate)
-        if item is not None
-    )
+    compared = tuple(item for item in (report.baseline, report.candidate) if item is not None)
     authorized = bool(compared) and all(
         export_authorized(
             session,

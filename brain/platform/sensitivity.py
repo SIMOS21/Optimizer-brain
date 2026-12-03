@@ -80,12 +80,8 @@ def _record(session: Session, actor: User, organization_id: str, identity: str) 
 def create_study(
     session: Session, actor: User, organization_id: str, body: SensitivityStudyCreate
 ) -> SensitivityStudyResponse:
-    scope = service.tenant(
-        session, actor, organization_id, roles=("ADMIN", "BUILDER"), lock=True
-    )
-    request_hash = checksum(
-        canonical_json({"request": body, "author_id": actor.id})
-    )
+    scope = service.tenant(session, actor, organization_id, roles=("ADMIN", "BUILDER"), lock=True)
+    request_hash = checksum(canonical_json({"request": body, "author_id": actor.id}))
     existing = session.scalar(
         select(SensitivityStudy).where(
             SensitivityStudy.organization_id == organization_id,
@@ -97,13 +93,8 @@ def create_study(
             raise service.ServiceError(409, "Clé d’étude déjà utilisée avec un autre contenu")
         return study_view(session, actor, organization_id, existing)
 
-    source, _, _ = scenarios._checked_model(
-        session, organization_id, body.source_model_version_id
-    )
-    if (
-        source.state != "PUBLISHED"
-        or source.content_hash != body.expected_source_content_hash
-    ):
+    source, _, _ = scenarios._checked_model(session, organization_id, body.source_model_version_id)
+    if source.state != "PUBLISHED" or source.content_hash != body.expected_source_content_hash:
         raise service.ServiceError(409, "Référence publiée et empreinte exacte requises")
 
     baseline = session.scalar(
@@ -252,10 +243,7 @@ def study_view(
     organization_id: str,
     record: SensitivityStudy,
 ) -> SensitivityStudyResponse:
-    if (
-        record.organization_id != organization_id
-        or checksum(record.payload) != record.content_hash
-    ):
+    if record.organization_id != organization_id or checksum(record.payload) != record.content_hash:
         raise service.ServiceError(409, "Intégrité de l’étude de sensibilité invalide")
     document = SensitivityStudyDocument.model_validate_json(record.payload)
     if (
@@ -295,9 +283,7 @@ def study_view(
         )
         if scenario is None or scenario.source_model_version_id != record.source_model_version_id:
             raise service.ServiceError(409, "Provenance d’une variation incompatible")
-        scenario_response = scenarios.get_scenario(
-            session, actor, organization_id, scenario.id
-        )
+        scenario_response = scenarios.get_scenario(session, actor, organization_id, scenario.id)
         scenario_document = scenario_response.document
         if (
             scenario_document.kind != "CONTROLLED_CHANGES"
@@ -312,14 +298,9 @@ def study_view(
             raise service.ServiceError(409, "Hypothèse de variation incompatible")
         model = service.get_model(session, organization_id, point.model_version_id)
         graph = service.get_graph(session, organization_id, point.graph_snapshot_id)
-        if (
-            model.graph_snapshot_id != graph.id
-            or scenario_document.graph_snapshot_id != graph.id
-        ):
+        if model.graph_snapshot_id != graph.id or scenario_document.graph_snapshot_id != graph.id:
             raise service.ServiceError(409, "Graphe et modèle de variation incompatibles")
-        job = _job_for_point(
-            session, organization_id, record.created_by, point
-        )
+        job = _job_for_point(session, organization_id, record.created_by, point)
         run = (
             session.scalar(
                 select(OptimizationRun).where(
@@ -340,9 +321,7 @@ def study_view(
             else None
         )
         diagnostic = (
-            diagnostics.artifact_diagnostics(
-                session, actor, organization_id, run.id, run=True
-            )
+            diagnostics.artifact_diagnostics(session, actor, organization_id, run.id, run=True)
             if run is not None
             else None
         )
@@ -402,9 +381,7 @@ def list_studies(
         .offset(offset)
     )
     return {
-        "items": [
-            study_view(session, actor, organization_id, record) for record in records
-        ],
+        "items": [study_view(session, actor, organization_id, record) for record in records],
         "limit": limit,
         "offset": offset,
     }

@@ -272,13 +272,9 @@ def test_proposal_and_owner_approval_survive_api_restart_and_replay_is_rejected(
     proposal = generate(p, body, role="builder").json()["proposal"]
     assert proposal is not None
     approval_path = p.base + "/constraint-assistant/proposals/approve"
-    approved = p.request(
-        "POST", approval_path, role="builder", json={"proposal": proposal}
-    )
+    approved = p.request("POST", approval_path, role="builder", json={"proposal": proposal})
     assert approved.status_code == 200, approved.text
-    repeated = p.request(
-        "POST", approval_path, role="builder", json={"proposal": proposal}
-    )
+    repeated = p.request("POST", approval_path, role="builder", json={"proposal": proposal})
     assert repeated.status_code == 200, repeated.text
 
     restarted = create_app(
@@ -298,9 +294,7 @@ def test_proposal_and_owner_approval_survive_api_restart_and_replay_is_rejected(
         model_id = created.json()["model_version_id"]
         replay = client.post(endpoint, headers=headers, json={"proposal": proposal})
         assert replay.status_code == 409
-        model = client.get(
-            p.base + f"/model-versions/{model_id}", headers=headers
-        )
+        model = client.get(p.base + f"/model-versions/{model_id}", headers=headers)
         assert model.status_code == 200
         assert model.json()["state"] == "DRAFT"
 

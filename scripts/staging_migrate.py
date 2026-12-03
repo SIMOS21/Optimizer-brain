@@ -11,11 +11,11 @@ def main() -> int:
         raise RuntimeError("BRAIN_MIGRATION_DATABASE_URL requis")
     conninfo = url.replace("postgresql+psycopg://", "postgresql://")
     with psycopg.connect(conninfo) as connection:
-        connection.execute("REVOKE TRUNCATE, REFERENCES, TRIGGER ON ALL TABLES IN SCHEMA public FROM brain_app")
-        connection.execute("REVOKE CREATE ON SCHEMA public FROM brain_app")
         connection.execute(
-            "GRANT USAGE ON SCHEMA public TO brain_app"
+            "REVOKE TRUNCATE, REFERENCES, TRIGGER ON ALL TABLES IN SCHEMA public FROM brain_app"
         )
+        connection.execute("REVOKE CREATE ON SCHEMA public FROM brain_app")
+        connection.execute("GRANT USAGE ON SCHEMA public TO brain_app")
         connection.execute(
             "GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO brain_app"
         )

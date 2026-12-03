@@ -173,9 +173,7 @@ def owner_approve(
     if proposal.operation != "ADD_HARD_BOUND":
         raise GatewayError("DRAFT_CAPACITY_NOT_SUPPORTED", 422)
     _require_recorded_proposal(session, org, proposal)
-    model, composition, _ = scenarios._checked_model(
-        session, org, proposal.model_version_id
-    )
+    model, composition, _ = scenarios._checked_model(session, org, proposal.model_version_id)
     if model.state != "PUBLISHED":
         raise GatewayError("FORMULATION_PUBLISHED_MODEL_REQUIRED", 409)
     if model.content_hash != proposal.source_content_hash:
@@ -226,9 +224,7 @@ def create_draft(
     if proposal.operation != "ADD_HARD_BOUND":
         raise GatewayError("DRAFT_CAPACITY_NOT_SUPPORTED", 422)
     _require_recorded_proposal(session, org, proposal)
-    model, composition, _ = scenarios._checked_model(
-        session, org, proposal.model_version_id
-    )
+    model, composition, _ = scenarios._checked_model(session, org, proposal.model_version_id)
     if model.state != "PUBLISHED":
         raise GatewayError("FORMULATION_PUBLISHED_MODEL_REQUIRED", 409)
     if model.content_hash != proposal.source_content_hash:

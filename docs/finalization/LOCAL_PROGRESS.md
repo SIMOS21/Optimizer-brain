@@ -27,12 +27,19 @@ ci-dessous.
   est en cours. Le controle `ruff format --check` a ensuite revele un formatage
   non conforme dans quatre fichiers Python; formatage applique, puis suite
   cible relancee (**113 passed, 22 deselected**), Ruff, mypy et TypeScript verts.
+- La CI `47155011910` du commit `85e8eea` a execute avec succes pytest Linux,
+  pytest PostgreSQL, OpenAPI, generation de types, build, lint et Vitest. Le job
+  Linux a ensuite echoue au controle Ruff format sur 12 fichiers; le job Windows
+  a ete annule par fail-fast et le parcours E2E PostgreSQL etait encore actif a
+  la derniere lecture. Les 12 fichiers ont ete formates et le controle exact
+  `ruff format --check` passe localement; les tests touches passent (**71
+  passed, 1 skipped, 76 deselected**), avec Ruff et mypy verts.
 - Fichiers corriges : `brain/solvers/cpsat.py`, `brain/multiobjective.py`,
   `brain/platform/api.py`, `frontend/src/api/openapi.json`,
   `tests/test_generic_solver.py`, `tests/test_platform.py` et ce journal.
-- Prochaine action : livrer le correctif de formatage sur la meme branche,
-  verifier la CI distante du dernier SHA et fournir le lien direct de creation
-  de PR (aucun outil d'ecriture GitHub n'est disponible ici).
+- Prochaine action : committer et pousser ces corrections de formatage, verifier
+  la CI du dernier SHA et fournir le lien direct de creation de PR (aucun outil
+  d'ecriture GitHub n'est disponible ici).
 
 ## Etat Git au gate local (avant livraison autorisee)
 

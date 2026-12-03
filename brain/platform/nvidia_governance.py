@@ -233,7 +233,9 @@ def list_exports(session: Session, actor: User, org: str) -> list[NvidiaArtifact
     return [export_view(record) for record in records]
 
 
-def revoke_export(session: Session, actor: User, org: str, identity: str) -> NvidiaArtifactExportResponse:
+def revoke_export(
+    session: Session, actor: User, org: str, identity: str
+) -> NvidiaArtifactExportResponse:
     scope = _admin(session, actor, org)
     record = session.get(NvidiaArtifactExport, identity)
     if record is None or record.organization_id != org:
