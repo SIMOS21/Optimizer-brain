@@ -632,9 +632,7 @@ def test_epsilon_constraint_api_returns_only_verified_pareto_points():
             "sense": "MAX",
             "priority": 1,
             "unit": "EUR",
-            "terms": [
-                {"variable": "x", "coefficient": "2", "coefficient_unit": "EUR/1"}
-            ],
+            "terms": [{"variable": "x", "coefficient": "2", "coefficient_unit": "EUR/1"}],
         },
         {
             **ORIGIN,
@@ -643,9 +641,7 @@ def test_epsilon_constraint_api_returns_only_verified_pareto_points():
             "sense": "MAX",
             "priority": 2,
             "unit": "1",
-            "terms": [
-                {"variable": "y", "coefficient": "1", "coefficient_unit": "1"}
-            ],
+            "terms": [{"variable": "y", "coefficient": "1", "coefficient_unit": "1"}],
         },
     ]
     request_body = {
@@ -725,9 +721,7 @@ def test_lexicographic_multiobjective_hiGHS():
     instance["variables"][0]["ub"] = "10"
     instance["variables"][0]["type"] = "INTEGER"
     instance["variables"].append(variable("y", "INTEGER", "0", "10"))
-    instance["constraints"] = [
-        row("limit", {"x": 1, "y": 1}, "<=", 6)
-    ]
+    instance["constraints"] = [row("limit", {"x": 1, "y": 1}, "<=", 6)]
     instance["objectives"] = [
         {
             **ORIGIN,

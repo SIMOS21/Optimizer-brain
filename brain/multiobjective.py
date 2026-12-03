@@ -57,9 +57,7 @@ class EpsilonExploreResponse(StrictModel):
     pareto_points: tuple[int, ...]
 
 
-def _objective_value(
-    result: object, objective_id: str
-) -> str | None:
+def _objective_value(result: object, objective_id: str) -> str | None:
     validation = getattr(result, "validation_report", None)
     if validation is None:
         return None
@@ -82,7 +80,11 @@ def explore(request: EpsilonExploreRequest) -> EpsilonExploreResponse:
     if not isinstance(objectives, list):
         raise ValueError("Objectifs absents")
     primary = next(
-        (objective for objective in objectives if objective.get("id") == request.primary_objective_id),
+        (
+            objective
+            for objective in objectives
+            if objective.get("id") == request.primary_objective_id
+        ),
         None,
     )
     constrained = next(
@@ -165,11 +167,7 @@ def explore(request: EpsilonExploreRequest) -> EpsilonExploreResponse:
             )
         )
 
-    comparable = [
-        (index, pair)
-        for index, pair in exact_values.items()
-        if pair is not None
-    ]
+    comparable = [(index, pair) for index, pair in exact_values.items() if pair is not None]
     pareto_indexes: list[int] = []
     for index, pair in comparable:
         dominated = False

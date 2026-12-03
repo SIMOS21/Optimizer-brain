@@ -102,8 +102,7 @@ class CpSatAdapter:
 
         for constraint in model.constraints:
             terms = [
-                integer(term.coefficient) * variables[term.variable]
-                for term in constraint.terms
+                integer(term.coefficient) * variables[term.variable] for term in constraint.terms
             ]
             expression = sum(terms, 0)
             rhs = integer(constraint.rhs)
@@ -149,18 +148,22 @@ class CpSatAdapter:
             candidate = dict(decisions)
             objective_fraction = sum(
                 (
-                    term.coefficient
-                    * Fraction(str(candidate[term.variable]))
+                    term.coefficient * Fraction(str(candidate[term.variable]))
                     for term in objective.terms
                 ),
                 Fraction(0),
             )
 
         objective_native = float(objective_fraction) if objective_fraction is not None else None
-        bound_native = float(solver.best_objective_bound) / scale if status_code in (
-            cp_model.OPTIMAL,
-            cp_model.FEASIBLE,
-        ) else None
+        bound_native = (
+            float(solver.best_objective_bound) / scale
+            if status_code
+            in (
+                cp_model.OPTIMAL,
+                cp_model.FEASIBLE,
+            )
+            else None
+        )
         options: tuple[tuple[str, Option], ...] = (
             ("time_limit", settings.time_limit_seconds),
             ("num_search_workers", 1),

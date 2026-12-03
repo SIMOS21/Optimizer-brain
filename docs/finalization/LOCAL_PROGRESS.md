@@ -23,13 +23,16 @@ ci-dessous.
 - La PR prerequisite #19 est fusionnee sur `main` (`c8cc741`); son workflow
   GitHub Actions `47151200882` est observe `success`. La PR de livraison cible
   donc `main`, pas la branche intermediaire de la PR #19.
+- Le commit `82ca8cbd` est pousse sur la branche; la CI GitHub `47154594843`
+  est en cours. Le controle `ruff format --check` a ensuite revele un formatage
+  non conforme dans quatre fichiers Python; formatage applique, puis suite
+  cible relancee (**113 passed, 22 deselected**), Ruff, mypy et TypeScript verts.
 - Fichiers corriges : `brain/solvers/cpsat.py`, `brain/multiobjective.py`,
   `brain/platform/api.py`, `frontend/src/api/openapi.json`,
   `tests/test_generic_solver.py`, `tests/test_platform.py` et ce journal.
-- Prochaine action : reexaminer explicitement l'index, refaire le scan des
-  blobs staged puis committer et pousser la branche autorisee; verifier la CI
-  distante et laisser la creation de PR manuelle si aucun outil d'ecriture
-  GitHub n'est disponible.
+- Prochaine action : livrer le correctif de formatage sur la meme branche,
+  verifier la CI distante du dernier SHA et fournir le lien direct de creation
+  de PR (aucun outil d'ecriture GitHub n'est disponible ici).
 
 ## Etat Git au gate local (avant livraison autorisee)
 

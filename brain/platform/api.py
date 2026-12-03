@@ -138,7 +138,11 @@ from .schemas import (
     TokenResponse,
     UserResponse,
 )
-from .sensitivity_contracts import SensitivityStudyCreate, SensitivityStudyExecute, SensitivityStudyResponse
+from .sensitivity_contracts import (
+    SensitivityStudyCreate,
+    SensitivityStudyExecute,
+    SensitivityStudyResponse,
+)
 
 
 class PreciseRequest(Request):
@@ -1164,9 +1168,7 @@ def sensitivity_study_list(
     "/organizations/{organization_id}/sensitivity-studies/{identity}",
     response_model=SensitivityStudyResponse,
 )
-def sensitivity_study_get(
-    organization_id: str, identity: str, session: DB, actor: Actor
-) -> object:
+def sensitivity_study_get(organization_id: str, identity: str, session: DB, actor: Actor) -> object:
     return sensitivity.get_study(session, actor, organization_id, identity)
 
 
